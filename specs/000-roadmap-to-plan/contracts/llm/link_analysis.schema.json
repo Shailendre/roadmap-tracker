@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "link_analysis.v1",
+  "title": "LinkAnalysis",
+  "description": "P3 (RA-1). Model: claude-haiku-5-5 with the web_fetch server tool (max_content_tokens=25000). Read from the LAST text block (messages.create, not parse). One call per URL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url", "readable", "unreadable_reason", "title", "kind", "content_minutes", "modules", "price"],
+  "properties": {
+    "url": {"type": "string"},
+    "readable": {"type": "boolean"},
+    "unreadable_reason": {"enum": ["none", "broken", "login_required", "no_length_found", "other"]},
+    "title": {"type": ["string", "null"]},
+    "kind": {"enum": ["course", "video", "playlist", "docs", "book", "paper", "repo", "project", "other"]},
+    "content_minutes": {"type": ["integer", "null"], "description": "Only if stated on the page (measured); else null"},
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["title", "minutes"],
+        "properties": {"title": {"type": "string"}, "minutes": {"type": ["integer", "null"]}}
+      }
+    },
+    "price": {
+      "type": ["object", "null"], "additionalProperties": false, "required": ["amount", "currency"],
+      "properties": {"amount": {"type": "number"}, "currency": {"type": "string"}}
+    }
+  }
+}

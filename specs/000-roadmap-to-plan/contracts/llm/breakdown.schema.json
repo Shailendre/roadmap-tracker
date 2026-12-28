@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "breakdown.v1",
+  "title": "RoadmapBreakdown",
+  "description": "Output of the P1 breakdown (RA-0). Model: claude-sonnet-5-6. Input: raw_input, goal, kind, skills, background, interests. Lengths and ranges are checked again in domain/validation.py (the API doesn't enforce them).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stations", "unsized_items", "warnings"],
+  "properties": {
+    "stations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "project_title", "project_description", "missions"],
+        "properties": {
+          "title": {"type": "string"},
+          "project_title": {"type": "string", "description": "A showable project that ends the station (RM-6)"},
+          "project_description": {"type": "string"},
+          "missions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["title", "full_version", "ten_min_version", "finish_criteria", "est_minutes", "optional", "source_refs"],
+              "properties": {
+                "title": {"type": "string"},
+                "full_version": {"type": "string", "description": "What to do in a full session"},
+                "ten_min_version": {"type": "string", "description": "A meaningful 10-minute version (RM-5); never empty"},
+                "finish_criteria": {"type": "string", "description": "A clear, checkable finish"},
+                "est_minutes": {"type": "integer", "description": "Learning minutes including practice; 5-600, prefer ≤ 60"},
+                "optional": {"type": "boolean"},
+                "source_refs": {"type": "array", "items": {"type": "string"}, "description": "Course names or URLs quoted from the input"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "unsized_items": {"type": "array", "items": {"type": "string"}, "description": "Input items the model couldn't size"},
+    "warnings": {"type": "array", "items": {"type": "string"}, "description": "e.g. a likely overlap, unclear scope"}
+  }
+}

@@ -1,0 +1,279 @@
+openapi: 3.1.0
+info:
+  title: "Learning Tracker API: unit 000 (roadmap to plan)"
+  version: 0.1.0
+  description: |
+    Every endpoint needs `Authorization: Bearer <Supabase JWT>`, and the user must be on the allow-list (D1).
+    Errors use RFC 9457 problem+json. Times: `*_local` = HH:MM in the learner's zone; `*_at` = an RFC 3339 UTC instant.
+servers: [{ url: /api }]
+security: [{ bearer: [] }]
+
+paths:
+  /me:
+    get: { summary: "Learner profile", responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Learner' } } } } } }
+    put: { summary: "Update profile (tz, type, quiet time, gap)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Learner' } } } }, responses: { '200': { description: ok } } }
+
+  /availability:
+    get: { summary: "Current weekly availability", responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Availability' } } } } } }
+    put: { summary: "Save a new availability version (SC-2, SC-4)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Availability' } } } }, responses: { '200': { description: new version } } }
+
+  /availability/suggest-slots:
+    post:
+      summary: "Suggest study slots (SC-5, FR-002). Pure computation, no AI."
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Slot' } } } } } }
+
+  /slots:
+    get: { summary: "List slots", responses: { '200': { description: ok } } }
+    post: { summary: "Create or confirm a slot (with cue and place, MO-2)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Slot' } } } }, responses: { '201': { description: created } } }
+  /slots/{id}:
+    patch: { summary: "Edit / confirm / retire", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+
+  /holidays:
+    get: { summary: "List", responses: { '200': { description: ok } } }
+    post: { summary: "Mark a date as holiday or leave (LJ-2)", responses: { '201': { description: created } } }
+
+  /roadmaps:
+    get: { summary: "List roadmaps (active first)", responses: { '200': { description: ok } } }
+    post:
+      summary: "Create a roadmap draft (RM-1, RM-2, MO-1)"
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/RoadmapCreate' } } } }
+      responses: { '201': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Roadmap' } } } } }
+  /roadmaps/{id}:
+    get: { summary: "Roadmap with stations, missions, policy, instructor and budget", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+    patch: { summary: "Edit the goal, why, identity, target date, …", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+  /roadmaps/{id}/activate:
+    post: { summary: "Make this roadmap the active one; deactivates the other (RM-9)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok }, '409': { description: not accepted yet } } }
+
+  /roadmaps/{id}/breakdown:
+    post:
+      summary: "Start an AI breakdown of raw_input (RA-0). Returns a job; 402 if the cap would be exceeded; 503 with fallback=manual when the AI is unavailable."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '202': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
+        '402': { description: ai budget cap reached }
+        '503': { description: 'AI unavailable: { fallback: "manual" }' }
+
+  /roadmaps/{id}/structure:
+    get: { summary: "Stations and missions", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Structure' } } } } } }
+    put:
+      summary: "Replace the structure (manual entry or edits). Server validates; done missions are immutable."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Structure' } } } }
+      responses: { '200': { description: ok }, '422': { description: validation errors } }
+
+  /roadmaps/{id}/policy:
+    get: { summary: "Current policy version", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } } } }
+    put: { summary: "Save a policy (new version effective tomorrow if active)", parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }, responses: { '200': { description: ok } } }
+
+  /roadmaps/{id}/estimate:
+    post:
+      summary: "Compute an estimate. The optional body overrides policy fields for a what-if (no save). ≤ 2 s (FR-007)."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: false, content: { application/json: { schema: { $ref: '#/components/schemas/PolicyOverride' } } } }
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Estimate' } } } } }
+
+  /roadmaps/{id}/accept:
+    post: { summary: "Fix the plan (FR-008) and activate", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: accepted plan }, '409': { description: "preconditions failed (no slot, no missions, invalid policy)" } } }
+
+  /roadmaps/{id}/instructor/suggestions:
+    post: { summary: "3 AI name suggestions (IN-1); 503 → type a name", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: 'llm/instructor_names.schema.json' } } } } } }
+  /roadmaps/{id}/instructor:
+    put: { summary: "Set name + tone (IN-1, IN-5)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+  /roadmaps/{id}/teaching-notes:
+    get: { summary: "Read the instructor's notes (IN-3)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+
+  /roadmaps/{id}/plan-changes:
+    post:
+      summary: "Propose a plain-words change (RM-8, P2). Returns a preview; nothing is applied."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [text], properties: { text: { type: string, maxLength: 2000 } } } } } }
+      responses: { '202': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } } }
+  /plan-changes/{id}/apply:
+    post: { summary: "Apply a proposed change (D4 confirmation)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: applied }, '409': { description: stale or touches done missions } } }
+  /plan-changes/{id}/reject:
+    post: { summary: "Reject", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+
+  /roadmaps/{id}/ai-budget:
+    get: { summary: "Spent, remaining, cap and ledger", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Budget' } } } } } }
+    patch: { summary: "Raise the cap", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+
+  /roadmaps/{id}/deep-analysis:
+    post: { summary: "P3 deep analysis job (RA-1, RA-2); dry_run returns a cost estimate only", parameters: [{ $ref: '#/components/parameters/id' }, { name: dry_run, in: query, schema: { type: boolean } }], responses: { '202': { description: job }, '200': { description: cost estimate (dry run) } } }
+  /roadmaps/{id}/gap-sources:
+    post: { summary: "P3 suggest sources on request (RA-4); dry_run first", parameters: [{ $ref: '#/components/parameters/id' }, { name: dry_run, in: query, schema: { type: boolean } }], responses: { '202': { description: job } } }
+
+  /jobs/{id}:
+    get: { summary: "Poll job status and progress", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } } } }
+  /jobs/{id}/confirm:
+    post: { summary: "Confirm a job awaiting cost approval (> $1)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '202': { description: queued } } }
+
+  /later-ideas:
+    get: { summary: "List", responses: { '200': { description: ok } } }
+    post: { summary: "Add an idea (RM-9)", responses: { '201': { description: created } } }
+  /later-ideas/{id}/promote:
+    post: { summary: "Create a roadmap draft from the idea", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '201': { description: draft roadmap } } }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  schemas:
+    Learner:
+      type: object
+      properties:
+        tz: { type: string, example: Asia/Kolkata }
+        learner_type: { enum: [professional, student, both] }
+        wake_local: { type: string, example: '07:00' }
+        quiet_start_local: { type: string, example: '22:30' }
+        after_work_gap_min: { type: integer, default: 30 }
+    Availability:
+      type: object
+      properties:
+        pattern_weeks: { type: integer, minimum: 1, maximum: 4 }
+        pattern_anchor: { type: string, format: date }
+        work_blocks:
+          type: array
+          items:
+            type: object
+            required: [week_index, weekday, start_local, end_local]
+            properties:
+              week_index: { type: integer }
+              weekday: { type: integer, minimum: 0, maximum: 6 }
+              start_local: { type: string }
+              end_local: { type: string }
+              commute_before_min: { type: integer }
+              commute_after_min: { type: integer }
+              late_until_local: { type: [string, 'null'] }
+        commitments:
+          type: array
+          items:
+            type: object
+            required: [weekday, start_local, end_local]
+            properties:
+              week_index: { type: [integer, 'null'] }
+              weekday: { type: integer }
+              start_local: { type: string }
+              end_local: { type: string }
+              label: { type: [string, 'null'], description: optional; never required (PQ-1) }
+    Slot:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        weekdays: { type: array, items: { type: integer } }
+        day_type: { enum: [working, free] }
+        start_local: { type: string, example: '20:00' }
+        length_min: { type: integer }
+        cue: { type: [string, 'null'], example: After dinner }
+        place: { type: [string, 'null'], example: at my desk }
+        state: { enum: [suggested, confirmed, retired] }
+        intention: { type: string, readOnly: true, example: 'After dinner, at 8:00 pm, I will study at my desk' }
+    RoadmapCreate:
+      type: object
+      required: [goal, raw_input, kind]
+      properties:
+        title: { type: string }
+        goal: { type: string }
+        raw_input: { type: string, maxLength: 50000 }
+        kind: { enum: [technical, other] }
+        skills: { type: [string, 'null'] }
+        background: { type: [string, 'null'] }
+        interests: { type: [string, 'null'] }
+        budget_amount: { type: [number, 'null'] }
+        budget_currency: { type: [string, 'null'] }
+        target_date: { type: [string, 'null'], format: date }
+        why: { type: [string, 'null'] }
+        identity_statement: { type: [string, 'null'] }
+    Roadmap:
+      allOf: [{ $ref: '#/components/schemas/RoadmapCreate' }]
+      properties:
+        id: { type: string, format: uuid }
+        state: { enum: [draft, active, inactive, archived] }
+    Mission:
+      type: object
+      required: [title, full_version, ten_min_version, finish_criteria, est_minutes]
+      properties:
+        id: { type: [string, 'null'], format: uuid }
+        title: { type: string }
+        full_version: { type: string }
+        ten_min_version: { type: string }
+        finish_criteria: { type: string }
+        est_minutes: { type: integer, minimum: 5, maximum: 600 }
+        duration_basis: { enum: [estimated, measured] }
+        optional: { type: boolean }
+        state: { enum: [planned, in_progress, done_unproven, proven, removed], readOnly: true }
+    Structure:
+      type: object
+      properties:
+        stations:
+          type: array
+          items:
+            type: object
+            required: [title, project_title, missions]
+            properties:
+              id: { type: [string, 'null'] }
+              title: { type: string }
+              project_title: { type: string }
+              project_description: { type: string }
+              missions: { type: array, items: { $ref: '#/components/schemas/Mission' } }
+    Policy:
+      type: object
+      properties:
+        working_target_min: { type: integer, default: 30 }
+        free_target_min: { type: integer, default: 60 }
+        working_slot_id: { type: string, format: uuid }
+        free_slot_id: { type: string, format: uuid }
+        skip_allowance: { type: integer, default: 2 }
+        skip_period: { enum: [week, month, roadmap], default: month }
+        streak_rule: { enum: [a_allowance_holds, b_every_miss_resets, c_no_allowance], default: a_allowance_holds }
+        streak_rule_sentence: { type: string, readOnly: true }
+        quiz_floor: { type: boolean }
+        learning_factor: { type: number, default: 1.5 }
+        assume_skips_used: { type: boolean, default: true }
+        effective_from: { type: string, format: date, readOnly: true }
+    PolicyOverride:
+      description: Any subset of the Policy fields, for a what-if
+      type: object
+    Estimate:
+      type: object
+      properties:
+        total_minutes: { type: integer }
+        session_count: { type: integer }
+        weekly_load_min: { type: integer }
+        start_date: { type: string, format: date }
+        finish_date: { type: string, format: date }
+        basis: { enum: [estimated, mixed, measured] }
+        target_date: { type: [string, 'null'], format: date }
+        achievable: { type: [boolean, 'null'] }
+        fixes:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            properties:
+              kind: { enum: [raise_working_target, raise_free_target, mark_optional, move_target_date] }
+              label: { type: string, example: '+15 min on working days' }
+              finish_date: { type: string, format: date }
+              patch: { type: object, description: policy or structure change to apply }
+        first_days:
+          type: array
+          description: preview of the first 14 days of the plan
+          items: { type: object, properties: { date: { type: string }, day_type: { type: string }, missions: { type: array, items: { type: string } }, minutes: { type: integer } } }
+    Job:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        kind: { enum: [breakdown, instructor_names, plan_change, deep_analysis, gap_sources] }
+        status: { enum: [estimating, awaiting_confirm, queued, running, succeeded, failed, cancelled, blocked_cap] }
+        est_cost_usd: { type: number }
+        progress: { type: object, properties: { done: { type: integer }, total: { type: integer }, current: { type: string } } }
+        result: { type: [object, 'null'] }
+        error: { type: [string, 'null'] }
+    Budget:
+      type: object
+      properties:
+        cap_usd: { type: number }
+        spent_usd: { type: number }
+        remaining_usd: { type: number }
+        warned_80: { type: boolean }
+        ledger: { type: array, items: { type: object, properties: { at: { type: string }, kind: { type: string }, model: { type: string }, cost_usd: { type: number } } } }

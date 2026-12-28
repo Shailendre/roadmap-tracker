@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan_change.v1",
+  "title": "PlanChangeOperations",
+  "description": "RM-8 (P2). Model: claude-sonnet-5-6. Input: request text + current structure (IDs, titles, states). The server applies the operations deterministically (domain/plan_ops.py) and REJECTS any operation that touches a mission whose state isn't planned.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["operations", "summary", "needs_clarification"],
+  "properties": {
+    "summary": {"type": "string", "description": "One plain sentence describing the change"},
+    "needs_clarification": {"type": ["string", "null"], "description": "Set when the request is ambiguous; no operations are then applied"},
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "target_id", "after_id", "station_id", "mission", "station"],
+        "properties": {
+          "op": {"enum": ["add_mission", "edit_mission", "remove_mission", "move_mission", "add_station", "edit_station", "remove_station", "move_station", "set_optional"]},
+          "target_id": {"type": ["string", "null"]},
+          "after_id": {"type": ["string", "null"], "description": "Insert or move after this ID; null = first"},
+          "station_id": {"type": ["string", "null"]},
+          "mission": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["title", "full_version", "ten_min_version", "finish_criteria", "est_minutes", "optional"],
+            "properties": {
+              "title": {"type": "string"}, "full_version": {"type": "string"}, "ten_min_version": {"type": "string"},
+              "finish_criteria": {"type": "string"}, "est_minutes": {"type": "integer"}, "optional": {"type": "boolean"}
+            }
+          },
+          "station": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["title", "project_title", "project_description"],
+            "properties": {"title": {"type": "string"}, "project_title": {"type": "string"}, "project_description": {"type": "string"}}
+          }
+        }
+      }
+    }
+  }
+}

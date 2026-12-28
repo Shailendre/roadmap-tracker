@@ -1,0 +1,21 @@
+# AI-DLC audit log
+
+Every gate approval and every significant decision is appended here. Newest entries go at the bottom.
+
+| Date | Phase | Artifact | Action | By | Notes |
+|---|---|---|---|---|---|
+| 2026-12-27 | Inception | source-requirements.md | Imported | Claude | Verbatim brief dated 27 Dec 2026 |
+| 2026-12-27 | Inception | constitution.md v0.1.0 | Drafted | Claude | Awaiting ratification |
+| 2026-12-27 | Inception | requirements-analysis.md, decisions.md, units-of-work.md | Drafted | Claude | Awaiting human answers for D1–D8 |
+| 2026-12-27 | Inception | decisions.md | Decided D1=A (only me, 4 weeks), D2=A (Telegram), D4=A (same-day moves), D8=A (FastAPI/Supabase/Claude/PWA); D3=A follows | ssingh | D5–D7, Q1–Q5 still open |
+| 2026-12-27 | Inception | requirements-analysis.md (G1–G12), decisions.md D5–D7 | Approved | ssingh | D7 cap amount still blank |
+| 2026-12-27 | Construction | specs/000-walking-skeleton/spec.md | Drafted via /specify | Claude | 3 NEEDS CLARIFICATION open; awaiting approval or /clarify |
+| 2026-12-27 | Construction | specs/000-walking-skeleton/spec.md | /clarify: 5 questions answered; spec rewritten around focused sessions and the learning journal | ssingh | New decisions D9 (supersedes D5) and D10; new requirements LJ-1–LJ-8 in docs/requirements/addendum-2026-12-27-learning-journal.md; units-of-work updated |
+| 2026-12-27 | Construction | specs/000-walking-skeleton/spec.md | Approved | ssingh | "which is fine" |
+| 2026-12-27 | Inception (re-opened) | Pivot to a learning tracker | Decided D11–D16 via Q&A; addendum B (GN, CH, RA, PP, RS, ST, QZ, DB); constitution v0.2.0; units re-sliced (v2) | ssingh | Spec renamed to specs/001-daily-loop-journal and marked NEEDS REVISION; new unit 000 = roadmap-to-plan |
+| 2026-12-27 | Inception | constitution v0.2.0, units-of-work v2 | Approved | ssingh | |
+| 2026-12-27 | Inception | decisions.md | D7 amount = $10 lifetime per roadmap; D17 = illness, travel and date nights reset the streak | ssingh | D17 vs the skip allowance raised as a clarification in spec 000 |
+| 2026-12-27 | Construction | specs/000-roadmap-to-plan/spec.md | Drafted via /specify | Claude | 10 user stories, 18 FRs, 7 SCs; 2 NEEDS CLARIFICATION (streak vs skip allowance; adding sources) |
+| 2026-12-27 | Construction | specs/000-roadmap-to-plan/spec.md | /clarify: 5 Qs; re-prioritised (deep analysis to P3), motivation design added, streak rule made a learner choice | ssingh | D18–D21; addendum C (RA-0, RA-4, MO-1–7, PP-7); units-of-work v2.1 |
+| 2026-12-28 | Construction | specs/000-roadmap-to-plan/spec.md | Approved | ssingh | "sure" |
+| 2026-12-28 | Construction | specs/000-roadmap-to-plan/{plan, design, data-model, research, quickstart}.md + contracts/ | Drafted via /plan | Claude | 24 Mermaid diagrams (all parse), OpenAPI 3.1 valid (27 paths), 4 LLM schemas; constitution check passes with one justified tension (VIII, SPA toolchain); 3 design decisions awaiting approval (design.md section 11) |

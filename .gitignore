@@ -1,0 +1,21 @@
+# Local tool settings (machine-specific)
+.claude/settings.local.json
+.mcp.json
+
+# OS / editors
+.DS_Store
+.idea/workspace.xml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Secrets
+.env
+.env.*

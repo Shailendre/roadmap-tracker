@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "instructor_names.v1",
+  "title": "InstructorNames",
+  "description": "IN-1. Model: claude-haiku-5-5. Input: goal and kind only. Exactly 3 is checked in code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["suggestions"],
+  "properties": {
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "reason"],
+        "properties": {
+          "name": {"type": "string", "description": "e.g. Professor Agenty"},
+          "reason": {"type": "string", "description": "One short line on why it fits the subject"}
+        }
+      }
+    }
+  }
+}
