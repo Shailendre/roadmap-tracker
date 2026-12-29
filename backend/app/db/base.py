@@ -1,7 +1,9 @@
 """Declarative base. Every ORM model (T008 onwards) inherits from `Base`,
 so Alembic autogenerate and `alembic check` see the full schema."""
 
-from sqlalchemy import MetaData
+from datetime import datetime
+
+from sqlalchemy import DateTime, MetaData
 from sqlalchemy.orm import DeclarativeBase
 
 NAMING_CONVENTION = {
@@ -15,3 +17,5 @@ NAMING_CONVENTION = {
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+    # Every instant is stored as timestamptz (UTC), constitution VI.
+    type_annotation_map = {datetime: DateTime(timezone=True)}  # noqa: RUF012

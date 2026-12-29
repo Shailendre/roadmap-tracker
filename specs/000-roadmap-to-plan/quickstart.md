@@ -1,6 +1,15 @@
 # Quickstart: checking unit 000 acceptance scenarios by hand
 
 Prerequisites: `supabase start` (local Postgres + Auth), `uv run uvicorn app.main:app --reload`, `npm run dev` in `frontend/`.
+
+Local containers run on **Podman** (no Docker Desktop):
+```sh
+podman machine start                       # once per boot (VM has 6 GiB for the Supabase stack)
+export DOCKER_HOST="unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
+supabase start                             # Postgres 17 :54322, Auth :54321, Mailpit inbox :54324
+cd backend && uv run alembic upgrade head
+```
+`[analytics]` is off in `supabase/config.toml`: its log collector needs the Docker socket mounted, which Podman does not offer. Magic-link emails land in Mailpit (http://127.0.0.1:54324). Put the local publishable key in `frontend/.env.local` (`supabase status -o env`, `PUBLISHABLE_KEY`). DB tests use a throwaway `app_test` database and skip when no Postgres is reachable (CI sets `REQUIRE_DB=1`).
 Set `LLM_ADAPTER=null` to test without AI, or `LLM_ADAPTER=claude` with `ANTHROPIC_API_KEY`.
 
 | # | Scenario | Steps | Expected |

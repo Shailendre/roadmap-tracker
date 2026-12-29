@@ -1,0 +1,9 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {"input_tokens": 180, "output_tokens": 90},
+  "output": {"suggestions": [
+    {"name": "Professor Agenty", "reason": "A playful nod to AI agents"},
+    {"name": "Dr. Vector", "reason": "Embeddings are at the heart of the field"},
+    {"name": "Coach Tensor", "reason": "Practical, hands-on and steady"}
+  ]}
+}

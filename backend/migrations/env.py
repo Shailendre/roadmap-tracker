@@ -11,19 +11,20 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 # access to the values within the .ini file in use.
 config = context.config
 
-# The DB URL comes from the environment, never from alembic.ini (no secrets in the repo).
-if database_url := os.environ.get("DATABASE_URL"):
+# The DB URL comes from the caller (tests) or the environment, never from alembic.ini.
+if database_url := config.attributes.get("database_url") or os.environ.get("DATABASE_URL"):
     config.set_main_option("sqlalchemy.url", database_url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+if config.config_file_name is not None and not config.attributes.get("database_url"):
+    fileConfig(config.config_file_name)  # skipped in tests: keep the app's log handlers
 
 # add your model's MetaData object here
 # for 'autogenerate' support
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
+import app.db.models  # noqa: E402, F401  (registers every table on Base.metadata)
 from app.db.base import Base  # noqa: E402
 
 target_metadata = Base.metadata

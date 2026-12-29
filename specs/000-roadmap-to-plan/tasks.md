@@ -17,28 +17,28 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 - [x] T006 [P] 🧪 Import-linter contract: `app.domain` must not import `app.api|db|ai|channels|jobs` (`backend/.importlinter`, `backend/tests/test_architecture.py`) — design §3.3
 
 ## Phase 2: Foundations (blocks every story)
-- [ ] T007 Settings and config: env vars, model IDs, `LLM_ADAPTER=claude|null`, `ALLOWED_EMAIL` (`backend/app/config.py`) — D1, R2
-- [ ] T008 Async DB session and repository base; Alembic baseline (`backend/app/db/session.py`, `backend/app/db/repo.py`, `backend/migrations/`) — R1
-- [ ] T009 🧪 Auth tests: valid JWT for the allowed email → 200; another email → 403; expired or bad signature → 401 (`backend/tests/api/test_auth.py`) — D1, FR-015 (001)
-- [ ] T010 Auth: Supabase JWKS verification + single-user allow-list dependency; learner row created on first login (`backend/app/auth.py`) — D1, R5
-- [ ] T011 [P] Problem+json error handler; request IDs; structured logging with an **allow-list of fields** (`backend/app/api/errors.py`, `backend/app/logging.py`) — constitution IV
-- [ ] T012 [P] 🧪 Log redaction test: roadmap text, notes, why and identity, and chat IDs never appear in log output (`backend/tests/unit/test_log_redaction.py`) — constitution IV, PQ-5
-- [ ] T013 [P] `Clock` port: `SystemClock`, `FrozenClock` (`backend/app/domain/time.py`, `backend/app/adapters/clock.py`) — constitution VI
-- [ ] T014 [P] `InstructorLLM` port + result types (`Ok`, `Unavailable`, `Invalid`) + the `NullLLM` adapter (`backend/app/ai/port.py`, `backend/app/ai/null_adapter.py`) — constitution V, FR-004
-- [ ] T015 [P] Pydantic LLM schemas mirroring `contracts/llm/*.schema.json` (`backend/app/ai/schemas.py`)
-- [ ] T016 [P] 🧪 Contract test: each Pydantic model's JSON schema matches `contracts/llm/*.schema.json` in required keys, enums and nullability (`backend/tests/contract/test_llm_schemas.py`) — R3
-- [ ] T017 `ClaudeAdapter` skeleton: `messages.parse` wrapper, `stop_reason` guard, usage capture, retries with backoff ×3, recorded-fixture mode for tests (`backend/app/ai/claude_adapter.py`, `backend/tests/llm_fixtures/`) — R2, R3, design §9
-- [ ] T018 [P] 🧪 Pricing tests: cost from `usage` (input, output, cache read, cache write) for sonnet-5-6 and haiku-5-5; every configured model has a price (`backend/tests/unit/test_pricing.py`) — D7, R10
-- [ ] T019 [P] Price table + cost function (`backend/app/ai/pricing.py`) — R10
-- [ ] T020 🧪 BudgetService tests: pre-flight projected ≤ remaining → allowed; > remaining → `blocked_cap`; > $1 → `awaiting_confirm`; `record_spend` updates the ledger and `ai_spent_usd` (`backend/tests/unit/test_budget.py`) — FR-012, D7
-- [ ] T021 BudgetService: `preflight` (via `count_tokens` + an output heuristic), `record_spend`, gate (`backend/app/ai/budget.py`) — FR-012
-- [ ] T022 🧪 Job queue tests: two workers never claim the same job (SKIP LOCKED); the reaper requeues a stale `running` job; the state machine transitions in data-model.md hold (`backend/tests/integration/test_job_queue.py`) — R4, FR-013 (resume)
-- [ ] T023 Job table, queue, worker loop with heartbeat, reaper; `GET /jobs/{id}`, `POST /jobs/{id}/confirm` (`backend/app/jobs/queue.py`, `backend/app/jobs/worker.py`, `backend/app/api/jobs.py`) — R4
-- [ ] T024 [P] Event emitter (append-only `event` table) (`backend/app/events.py`) — design §8
-- [ ] T025 [P] `/healthz`, `/readyz` (DB ping, migrations at head, worker heartbeat) (`backend/app/api/health.py`) — design §8
-- [ ] T026 [P] Tone-check utility: banned-phrase list + an LLM-judge eval runner, applied to all instructor copy (`backend/app/copy/tone.py`, `backend/tests/unit/test_tone.py`) — constitution I, IN-8
-- [ ] T027 [P] Frontend shell: magic-link login, auth guard, API client generated from `contracts/openapi.yaml`, error toasts (`frontend/src/api/`, `frontend/src/auth/`) — R5, R6
-- [ ] T028 🧪 OpenAPI contract-test harness (checks responses against `contracts/openapi.yaml`) (`backend/tests/contract/test_openapi.py`) — plan
+- [x] T007 Settings and config: env vars, model IDs, `LLM_ADAPTER=claude|null`, `ALLOWED_EMAIL` (`backend/app/config.py`) — D1, R2
+- [x] T008 Async DB session and repository base; Alembic baseline (`backend/app/db/session.py`, `backend/app/db/repo.py`, `backend/migrations/`) — R1
+- [x] T009 🧪 Auth tests: valid JWT for the allowed email → 200; another email → 403; expired or bad signature → 401 (`backend/tests/api/test_auth.py`) — D1, FR-015 (001)
+- [x] T010 Auth: Supabase JWKS verification + single-user allow-list dependency; learner row created on first login (`backend/app/auth.py`) — D1, R5
+- [x] T011 [P] Problem+json error handler; request IDs; structured logging with an **allow-list of fields** (`backend/app/api/errors.py`, `backend/app/logging.py`) — constitution IV
+- [x] T012 [P] 🧪 Log redaction test: roadmap text, notes, why and identity, and chat IDs never appear in log output (`backend/tests/unit/test_log_redaction.py`) — constitution IV, PQ-5
+- [x] T013 [P] `Clock` port: `SystemClock`, `FrozenClock` (`backend/app/domain/time.py`, `backend/app/adapters/clock.py`) — constitution VI
+- [x] T014 [P] `InstructorLLM` port + result types (`Ok`, `Unavailable`, `Invalid`) + the `NullLLM` adapter (`backend/app/ai/port.py`, `backend/app/ai/null_adapter.py`) — constitution V, FR-004
+- [x] T015 [P] Pydantic LLM schemas mirroring `contracts/llm/*.schema.json` (`backend/app/ai/schemas.py`)
+- [x] T016 [P] 🧪 Contract test: each Pydantic model's JSON schema matches `contracts/llm/*.schema.json` in required keys, enums and nullability (`backend/tests/contract/test_llm_schemas.py`) — R3
+- [x] T017 `ClaudeAdapter` skeleton: `messages.parse` wrapper, `stop_reason` guard, usage capture, retries with backoff ×3, recorded-fixture mode for tests (`backend/app/ai/claude_adapter.py`, `backend/tests/llm_fixtures/`) — R2, R3, design §9
+- [x] T018 [P] 🧪 Pricing tests: cost from `usage` (input, output, cache read, cache write) for sonnet-5-6 and haiku-5-5; every configured model has a price (`backend/tests/unit/test_pricing.py`) — D7, R10
+- [x] T019 [P] Price table + cost function (`backend/app/ai/pricing.py`) — R10
+- [x] T020 🧪 BudgetService tests: pre-flight projected ≤ remaining → allowed; > remaining → `blocked_cap`; > $1 → `awaiting_confirm`; `record_spend` updates the ledger and `ai_spent_usd` (`backend/tests/unit/test_budget.py`) — FR-012, D7
+- [x] T021 BudgetService: `preflight` (via `count_tokens` + an output heuristic), `record_spend`, gate (`backend/app/ai/budget.py`) — FR-012
+- [x] T022 🧪 Job queue tests: two workers never claim the same job (SKIP LOCKED); the reaper requeues a stale `running` job; the state machine transitions in data-model.md hold (`backend/tests/integration/test_job_queue.py`) — R4, FR-013 (resume)
+- [x] T023 Job table, queue, worker loop with heartbeat, reaper; `GET /jobs/{id}`, `POST /jobs/{id}/confirm` (`backend/app/jobs/queue.py`, `backend/app/jobs/worker.py`, `backend/app/api/jobs.py`) — R4
+- [x] T024 [P] Event emitter (append-only `event` table) (`backend/app/events.py`) — design §8
+- [x] T025 [P] `/healthz`, `/readyz` (DB ping, migrations at head, worker heartbeat) (`backend/app/api/health.py`) — design §8
+- [x] T026 [P] Tone-check utility: banned-phrase list + an LLM-judge eval runner, applied to all instructor copy (`backend/app/copy/tone.py`, `backend/tests/unit/test_tone.py`) — constitution I, IN-8
+- [x] T027 [P] Frontend shell: magic-link login, auth guard, API client generated from `contracts/openapi.yaml`, error toasts (`frontend/src/api/`, `frontend/src/auth/`) — R5, R6
+- [x] T028 🧪 OpenAPI contract-test harness (checks responses against `contracts/openapi.yaml`) (`backend/tests/contract/test_openapi.py`) — plan
 
 **Checkpoint F:** CI green; login works locally; a dummy job runs with `NullLLM`. Demo, then tick the gate in the audit log.
 

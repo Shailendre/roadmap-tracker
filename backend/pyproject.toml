@@ -13,6 +13,7 @@ dependencies = [
     "alembic>=1.14",
     "anthropic>=0.40",
     "httpx>=0.27",
+    "pyjwt[crypto]>=2.10",
 ]
 
 [dependency-groups]
@@ -24,6 +25,9 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "import-linter>=2.1",
+    "jsonschema>=4.23",
+    "pyyaml>=6.0.5",
+    "types-pyyaml>=6.0.12.20261229",
 ]
 
 [build-system]
@@ -54,4 +58,5 @@ packages = ["app"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = ["db: needs Postgres (tests/integration; skipped locally without one)"]
 addopts = "-q --strict-markers"

@@ -147,6 +147,8 @@ The policy that applies to a date is the highest version with `effective_from �
 ### ai_job
 `roadmap_id, kind enum(breakdown, instructor_names, plan_change, deep_analysis, gap_sources), status (see the state machine), model, schema_version, input_hash, progress jsonb {done, total, current}, result jsonb, error text, est_cost_usd, started_at, finished_at`
 
+Queue columns (added in Phase 2, R4): `learner_id` (owner; cascade), `payload jsonb` (the step's inputs; never returned by the API), `attempts`, `locked_by`, `heartbeat_at`. `roadmap_id` gets its foreign key in migration 0002, with the roadmap table. A job whose worker goes silent is requeued by the reaper; after 3 attempts it fails with `worker_lost`.
+
 ### ai_spend
 `roadmap_id, job_id, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd`
 
@@ -167,7 +169,7 @@ Day resolution order: **override → holiday → availability version for that d
 `plan_item_id, roadmap_id, local_date, planned_at timestamptz, variant enum(full, ten_min), state, started_at, ended_at, minutes, target_min, late bool`
 
 ### event
-`learner_id, type text, ts, attrs jsonb`. Append-only, used for the metrics.
+`learner_id, type text, ts, attrs jsonb`. Append-only, used for the metrics. A trigger refuses UPDATE; DELETE stays possible so deleting a learner cascades. `attrs` holds only small scalars (IDs, counts, flags, codes ≤ 64 chars), never free text.
 
 ## State machines
 

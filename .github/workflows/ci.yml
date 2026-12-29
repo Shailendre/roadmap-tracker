@@ -31,6 +31,7 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@127.0.0.1:5432/postgres
       LLM_ADAPTER: "null"
+      REQUIRE_DB: "1"  # DB tests must run here, never skip
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -44,7 +45,7 @@ jobs:
         run: uv run ruff format --check .
       - name: Type-check
         run: uv run mypy
-      - name: Tests (unit, property, contract, architecture)
+      - name: Tests (unit, property, contract, integration, architecture)
         run: uv run pytest
       - name: Migrations apply cleanly
         run: uv run alembic upgrade head
@@ -57,6 +58,10 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    env:
+      # Public values only (the anon key is public by design); no Supabase runs in this job.
+      VITE_SUPABASE_URL: http://127.0.0.1:54321
+      VITE_SUPABASE_ANON_KEY: ci-public-placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,6 +72,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
+      - name: API types match contracts/openapi.yaml
+        run: npm run gen:api && git diff --exit-code src/api/schema.d.ts
       - name: Type-check
         run: npm run typecheck
       - name: Unit tests
@@ -96,10 +103,16 @@ jobs:
         run: docker build -t learning-tracker:ci .
       - name: Smoke-test the container
         run: |
-          docker run -d --name lt -p 8080:8080 -e LLM_ADAPTER=null learning-tracker:ci
+          # No DB here: the app must still boot, stay live, and report itself not ready.
+          docker run -d --name lt -p 8080:8080 \
+            -e LLM_ADAPTER=null -e RUN_WORKER=false \
+            -e ALLOWED_EMAIL=ci@example.com -e SUPABASE_URL=http://127.0.0.1:54321 \
+            -e DATABASE_URL=postgresql+asyncpg://ci:ci@127.0.0.1:1/none \
+            learning-tracker:ci
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 1; done
           curl -fsS http://127.0.0.1:8080/ | grep -q "Learning Tracker"
           curl -fsS http://127.0.0.1:8080/journal | grep -q "Learning Tracker"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/nope)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/readyz)" = "503"
       - if: always()
         run: docker logs lt || true

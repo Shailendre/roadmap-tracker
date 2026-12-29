@@ -1,0 +1,27 @@
+{
+  "stop_reason": "end_turn",
+  "usage": {"input_tokens": 6012, "output_tokens": 9140},
+  "output": {
+    "stations": [
+      {
+        "title": "Python and data foundations",
+        "project_title": "A CLI that validates and summarises a CSV",
+        "project_description": "Load a CSV, validate rows with Pydantic, print a summary.",
+        "missions": [
+          {"title": "Pydantic models and validators", "full_version": "Model a record with 3 validators and tests", "ten_min_version": "Write one model and validate one good and one bad dict", "finish_criteria": "pytest shows a bad row rejected", "est_minutes": 45, "optional": false, "source_refs": ["Course 1: Python for AI"]},
+          {"title": "Reading CSV safely", "full_version": "Stream a CSV and validate each row", "ten_min_version": "Read 5 rows and print them as dicts", "finish_criteria": "Script prints a count of valid and invalid rows", "est_minutes": 40, "optional": false, "source_refs": ["Course 1: Python for AI"]}
+        ]
+      },
+      {
+        "title": "LLM APIs",
+        "project_title": "A structured-output extractor",
+        "project_description": "Extract fields from text into a Pydantic model with an LLM.",
+        "missions": [
+          {"title": "First API call", "full_version": "Call an LLM API and handle errors and retries", "ten_min_version": "Send one prompt and print the reply", "finish_criteria": "A script returns a reply and logs token usage", "est_minutes": 30, "optional": false, "source_refs": ["Course 2: LLM APIs"]}
+        ]
+      }
+    ],
+    "unsized_items": [],
+    "warnings": []
+  }
+}

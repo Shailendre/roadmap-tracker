@@ -1,0 +1,33 @@
+.login {
+  max-width: 24rem;
+  margin: 15vh auto 0;
+  padding: 0 1.25rem;
+}
+.login__form {
+  display: grid;
+  gap: 0.75rem;
+}
+.login__form input,
+.login__form button {
+  font: inherit;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  min-height: 44px;
+}
+.login__form input {
+  border: 1px solid var(--border, #ccc);
+  background: var(--bg, #fff);
+  color: inherit;
+}
+.login__form button {
+  border: 0;
+  background: var(--accent, #3b5bdb);
+  color: #fff;
+  cursor: pointer;
+}
+.login__form button:disabled {
+  opacity: 0.6;
+}
+.login__error {
+  color: var(--danger, #c92a2a);
+}
