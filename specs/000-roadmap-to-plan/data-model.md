@@ -16,6 +16,7 @@ erDiagram
     LEARNER ||--o{ ROADMAP : owns
     LEARNER ||--o{ LATER_IDEA : keeps
     LEARNER ||--o| CHANNEL_LINK : "links (001)"
+    LEARNER ||--o{ SCHEDULE_OVERRIDE : "one-off changes (002)"
     AVAILABILITY ||--o{ WORK_BLOCK : contains
     AVAILABILITY ||--o{ COMMITMENT : contains
     ROADMAP ||--|| INSTRUCTOR : has
@@ -157,6 +158,10 @@ The policy that applies to a date is the highest version with `effective_from �
 
 ### channel_link (001)
 `learner_id, channel enum(telegram), external_chat_id (encrypted), link_code_hash, code_expires_at, linked_at`
+
+### schedule_override (002, designed here; D22, TG-2, TG-6)
+`learner_id, date, start_local null, end_local null, kind enum(busy, free, holiday, leave, trip), trip_id null (groups a date range), source enum(telegram, web), label text null (only if the learner keeps one, TG-7), undone_at null`
+Day resolution order: **override → holiday → availability version for that date**. Regular-week changes (TG-2d) are a new `availability` version with `effective_from`, not overrides.
 
 ### session (001, designed here)
 `plan_item_id, roadmap_id, local_date, planned_at timestamptz, variant enum(full, ten_min), state, started_at, ended_at, minutes, target_min, late bool`

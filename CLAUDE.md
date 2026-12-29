@@ -32,6 +32,6 @@ aidlc/inception/                                 specs/NNN-name/                
 `/specify <unit>` · `/clarify` · `/plan` · `/tasks` · `/implement` · `/analyze` (checks the spec, plan and tasks agree with each other and with the constitution) — see `.claude/commands/`.
 
 ## Current state
-- The product is a learning tracker and journal with motivation design built in (D11–D21). Requirement order: addendum C > B > A > source.
-- Unit 000 `specs/000-roadmap-to-plan/spec.md` is approved. The plan and design (`plan.md`, `design.md`, `data-model.md`, `research.md`, `contracts/`) are drafted. **Next: approve the plan and design (3 decisions in design.md section 11), then `/tasks`.**
+- The product is a learning tracker and journal with motivation design built in (D11–D21). Requirement order: addendum D > C > B > A > source.
+- Unit 000 `specs/000-roadmap-to-plan/spec.md` is approved, and so are its plan, design (`plan.md`, `design.md`, `data-model.md`, `research.md`, `contracts/`) and `tasks.md` (104 tasks). **Next: `/implement`, starting with Phase 1.**
 - Then revise `specs/001-daily-loop-journal` (6 pivot changes at the top of the file, plus MO-2, MO-3, MO-4 from addendum C).

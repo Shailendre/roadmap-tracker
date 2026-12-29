@@ -17,7 +17,7 @@ Deep analysis of the content (opening every link, measured lengths) is useful bu
 
 ## The flow
 ```
-1 My week + "when…, I will…" slots ─▶ 2 Roadmap, goal, why + identity ─▶ 3 Quick breakdown (AI from text, or by hand)
+1 My tentative week + "when…, I will…" slots ─▶ 2 Roadmap, goal, why + identity ─▶ 3 Quick breakdown (AI from text, or by hand)
    ─▶ 4 Plan policy (targets, slot times, skips, streak rule, quiz floor) ─▶ 5 Rough estimate + finish date ─▶ adjust
    ─▶ 6 Instructor (name, tone) ─▶ Accept ─▶ active roadmap with a day-by-day plan
    ┄┄ later (P3): deep analysis, which reads links, measures lengths and flags overlaps, budget and gaps
@@ -25,7 +25,8 @@ Deep analysis of the content (opening every link, measured lengths) is useful bu
 
 ## User stories
 
-### US1 (P1): Tell the app my week once, and make each slot a plan · Reqs: SC-1, SC-2, SC-4, SC-5, IN-4, MO-2
+### US1 (P1): Set up a tentative week, and make each slot a plan · Reqs: SC-1, SC-2, SC-4, SC-5, IN-4, MO-2
+> Amended 2026-12-30 (D22): this week is a **tentative starting point**. Keeping it current day to day, from Telegram or the web, is unit 002 (TG-1–TG-7). Nothing here changes: availability is already versioned.
 1. **Given** the learner says they are a professional, a student or both (SC-1), **Then** the app asks only the matching questions. In the MVP, a student is asked only for fixed commitments (SC-3 is later).
 2. **Given** the learner enters office days, office hours, commute, regular late days and fixed commitments (gym, family time, sleep), **Then** the app builds the weekly availability. **Working days** are office days; **free days** are every other day.
 3. **Given** a rotating shift, **Then** the learner can enter a repeating pattern of up to 4 weeks (G8).

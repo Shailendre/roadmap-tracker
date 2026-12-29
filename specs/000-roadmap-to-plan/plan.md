@@ -1,6 +1,6 @@
 # Implementation plan: 000-roadmap-to-plan
 
-Spec: `./spec.md` (approved 2026-12-28) · Status: **DRAFT, awaiting approval**
+Spec: `./spec.md` (approved 2026-12-28) · Status: **APPROVED 2026-12-30**
 Companion documents: `design.md` (the design doc with all diagrams) · `data-model.md` · `research.md` · `contracts/` · `quickstart.md`
 
 ## Technical context

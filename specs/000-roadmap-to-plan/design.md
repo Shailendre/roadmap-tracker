@@ -1,6 +1,6 @@
 # Design document: Learning Tracker, unit 000 (roadmap to plan), with MVP-wide architecture
 
-Status: **DRAFT, awaiting approval** · Date: 2026-12-28 · Owner: ssingh · Author: Claude
+Status: **APPROVED 2026-12-30** · Date: 2026-12-28 · Owner: ssingh · Author: Claude
 Inputs: `spec.md` (approved), `plan.md`, `data-model.md`, `research.md`, `contracts/`, the constitution v0.2.0, decisions D1–D21.
 All diagrams are Mermaid. They render on GitHub and in IntelliJ with the Mermaid plugin.
 
@@ -12,6 +12,7 @@ This document describes **how** unit 000 turns a pasted roadmap into an accepted
 | In scope (designed and built in 000) | Designed here, built later |
 |---|---|
 | Weekly availability, slot suggestion, implementation intentions | Telegram linking and the nudge pipeline (001) |
+| | Keeping the timetable current from Telegram (002, section 4.16) |
 | Roadmap intake, AI breakdown, entry by hand | Session lifecycle, journal (001) |
 | Plan policy, estimator, fixes, accept | Rescheduling, plain-words daily replies (002) |
 | Instructor names, tone, teaching notes | Streak engine, quiz floor (003) |
@@ -576,6 +577,60 @@ flowchart TD
     S --> T{"Streak rule"}
     T -- "a: skip left" --> U(["Skip used, streak holds"])
     T -- "a: no skip left / b / c" --> V(["Streak resets → tomorrow framed as a fresh start<br/>best streak + kept % unchanged"])
+```
+
+
+### 4.16 Keeping the timetable current from Telegram (unit 002, D22): sequence
+```mermaid
+sequenceDiagram
+    autonumber
+    actor L as Learner
+    participant TG as Telegram
+    participant API as Webhook handler
+    participant SCHS as ScheduleService
+    participant LLM as InstructorLLM
+    participant DOM as domain (day_types, estimator)
+    participant DB as Postgres
+    alt Buttons only (works without AI)
+        L->>TG: /schedule
+        TG->>API: command
+        API-->>TG: next 7 days + [Today] [Add busy] [Add free] [Holiday/trip] [Change my regular week]
+        L->>TG: Add busy → Fri → Evening (18:00–23:00)
+        TG->>API: callback s:busy:fri:eve
+    else Plain words (needs AI)
+        L->>TG: "from next week I'm in office on Fridays too"
+        TG->>API: text
+        API->>LLM: parse_schedule_change(text, today, tz)
+        LLM-->>API: change = regular_week, add work_block Fri 9:30–18:30, effective Mon 5 Jan
+    end
+    API->>SCHS: preview(change)
+    SCHS->>DOM: re-resolve days + re-estimate
+    DOM-->>SCHS: affected days, new slot times, finish +2 days
+    alt change is only today
+        SCHS->>DB: apply now (D4) and report
+        API-->>TG: "Moved tonight to 9:15 pm"
+    else change beyond today
+        API-->>TG: "Fridays become working days from 5 Jan. Friday slot → 8:00 pm. Finish 3 Mar → 5 Mar. [Confirm] [Cancel]"
+        L->>TG: Confirm
+        TG->>API: callback confirm
+        API->>SCHS: apply(change, source=telegram)
+        SCHS->>DB: new availability version or schedule_override, re-plan, event schedule.changed
+        API-->>TG: "Done. Your web calendar shows it too. [Undo]"
+    end
+```
+
+### 4.17 Which schedule applies to a date: activity
+```mermaid
+flowchart TD
+    A([Local date d]) --> B{"schedule_override on d?<br/>(not undone)"}
+    B -- "trip / holiday / leave" --> C["free day or protected day<br/>(trip without study → protected, 002)"]
+    B -- "busy / free time" --> D["base week for d<br/>then apply the override windows"]
+    B -- none --> E{"holiday on d?"}
+    E -- yes --> C
+    E -- no --> F["availability version with<br/>effective_from ≤ d (latest)"]
+    D --> G["day type + free windows → session time"]
+    F --> G
+    C --> G
 ```
 
 ---

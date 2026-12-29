@@ -1,6 +1,6 @@
 # Inception 2: Decisions
 
-Status: **DECIDED** (D1–D21, 2026-12-27). Open: the D7 cap amount, and Q1–Q5 use their defaults. Answer by ticking an option or writing your own.
+Status: **DECIDED** (D1–D22, latest 2026-12-30). Open: the D7 cap amount, and Q1–Q5 use their defaults. Answer by ticking an option or writing your own.
 Once a decision is answered it is frozen as a record (context, decision, consequences).
 D1 and D2 shape everything else, so answer them first.
 
@@ -51,6 +51,7 @@ _Decided as a consequence of D8 (React PWA)._
   - Backend: Python + FastAPI, Pydantic v2, SQLAlchemy/SQLModel + Alembic
   - DB: Postgres (Supabase is already connected in this workspace), with pgvector for instructor notes and RAG later
   - Agents: Claude API (`claude-sonnet-5-5` by default, `claude-haiku-5-5` for parsing replies) behind an `InstructorLLM` interface with a fallback
+  - _Amended 2026-12-30 (plan 000, research R2): `claude-sonnet-5-6` replaces `claude-sonnet-5-5` at the same price._
   - Scheduler: an in-process APScheduler or a Postgres-backed job queue, plus a minute-tick reconciler (PQ-6)
   - Frontend: Next.js or a lightweight React PWA with IndexedDB for offline use
   - Deploy: one container (Fly.io, Render or Railway) plus a managed Postgres
@@ -103,6 +104,10 @@ Decision: no buddy, community or groups in the MVP (MO-7). Relatedness comes fro
 
 ## D21 · Streak rule is the learner's choice ✅ DECIDED 2026-12-27 (replaces D13's fixed rule)
 Decision: at setup the learner picks the streak rule in the plan policy (PP-7): (a) skips within the allowance hold the streak *(preselected)*, (b) every miss resets the streak and the allowance is a budget, (c) no allowance. The skip count and period are editable. The app follows the rule exactly. D17 still holds: there is no special case for illness, travel or date nights.
+
+## D22 · Timetable kept current from Telegram ✅ DECIDED 2026-12-30
+Decision: the setup week is tentative. The learner updates the app's calendar from the Telegram bot, with buttons or plain words: today's session, one-off busy or free time, holidays and trips, and the regular week from a date onwards. Changes beyond today are previewed and confirmed (D4). There is one calendar shared by Telegram and the web app.
+Consequences: addendum D (TG-1–TG-7); unit 002 extended; spec 000 US1 reworded; `schedule_override` table in unit 002.
 
 ## Smaller questions (defaults apply unless you change them)
 | # | Question | Default |
