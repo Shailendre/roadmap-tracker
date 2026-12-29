@@ -8,7 +8,7 @@ Companion documents: `design.md` (the design doc with all diagrams) · `data-mod
 |---|---|---|
 | Language and runtime | Python 3.13 (backend), TypeScript 5 (frontend) | D8 · R1 |
 | Backend framework | FastAPI + Pydantic v2 | D8 · R1 |
-| Persistence | Postgres 16 on Supabase; SQLAlchemy 2 (async) + Alembic migrations | D8 · R1 |
+| Persistence | Postgres 17 on Supabase (the current Supabase default; amended in Phase 1); SQLAlchemy 2 (async) + Alembic migrations | D8 · R1 |
 | Background jobs | A Postgres-backed job table using `SELECT … FOR UPDATE SKIP LOCKED`, with a worker loop inside the same service | R4 |
 | Frontend | Vite + React + TypeScript + TanStack Query, mobile-first, built as static files served by FastAPI (one deployable) | D3, D12 · R6 |
 | Auth | Supabase Auth email magic link; the backend checks the JWT and an allow-list of one user (D1) | R5 |

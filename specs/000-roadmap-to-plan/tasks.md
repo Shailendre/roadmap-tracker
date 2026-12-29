@@ -9,12 +9,12 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 ---
 
 ## Phase 1: Setup
-- [ ] T001 Scaffold the backend: uv project, Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic, ruff, mypy (strict), pytest, Hypothesis, time-machine (`backend/pyproject.toml`, `backend/app/main.py`) — plan
-- [ ] T002 [P] Scaffold the frontend: Vite, React, TS, TanStack Query, React Router, Vitest, Playwright, a mobile-first base layout (`frontend/package.json`, `frontend/src/main.tsx`) — D3, D12
-- [ ] T003 [P] Supabase local stack config, plus `.env.example` (no secrets) (`supabase/config.toml`, `.env.example`) — R5
-- [ ] T004 [P] CI pipeline: lint, type-check, pytest, contract tests, Playwright, `alembic check` (`.github/workflows/ci.yml`) — constitution VII
-- [ ] T005 [P] Dockerfile (multi-stage: builds the SPA, then a Python runtime serving the static files), `fly.toml` with `release_command = alembic upgrade head` (`Dockerfile`, `fly.toml`) — R7
-- [ ] T006 [P] 🧪 Import-linter contract: `app.domain` must not import `app.api|db|ai|channels|jobs` (`backend/.importlinter`, `backend/tests/test_architecture.py`) — design §3.3
+- [x] T001 Scaffold the backend: uv project, Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic, ruff, mypy (strict), pytest, Hypothesis, time-machine (`backend/pyproject.toml`, `backend/app/main.py`) — plan
+- [x] T002 [P] Scaffold the frontend: Vite, React, TS, TanStack Query, React Router, Vitest, Playwright, a mobile-first base layout (`frontend/package.json`, `frontend/src/main.tsx`) — D3, D12
+- [x] T003 [P] Supabase local stack config, plus `.env.example` (no secrets) (`supabase/config.toml`, `.env.example`) — R5
+- [x] T004 [P] CI pipeline: lint, type-check, pytest, contract tests, Playwright, `alembic check` (`.github/workflows/ci.yml`) — constitution VII
+- [x] T005 [P] Dockerfile (multi-stage: builds the SPA, then a Python runtime serving the static files), `fly.toml` with `release_command = alembic upgrade head` (`Dockerfile`, `fly.toml`) — R7
+- [x] T006 [P] 🧪 Import-linter contract: `app.domain` must not import `app.api|db|ai|channels|jobs` (`backend/.importlinter`, `backend/tests/test_architecture.py`) — design §3.3
 
 ## Phase 2: Foundations (blocks every story)
 - [ ] T007 Settings and config: env vars, model IDs, `LLM_ADAPTER=claude|null`, `ALLOWED_EMAIL` (`backend/app/config.py`) — D1, R2

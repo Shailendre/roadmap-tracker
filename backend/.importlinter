@@ -1,0 +1,20 @@
+[importlinter]
+root_package = app
+include_external_packages = True
+
+[importlinter:contract:domain-is-pure]
+name = Domain is pure: no I/O layers (design 3.3, constitution V and VII)
+type = forbidden
+source_modules =
+    app.domain
+forbidden_modules =
+    app.api
+    app.db
+    app.ai
+    app.channels
+    app.jobs
+    app.adapters
+    fastapi
+    sqlalchemy
+    anthropic
+    httpx

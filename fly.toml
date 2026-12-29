@@ -1,0 +1,36 @@
+# Fly.io app config (plan R7). App name and region are set when the app is created (T102).
+app = "learning-tracker"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  # Migrations run before the new machine takes traffic.
+  release_command = "alembic upgrade head"
+
+[env]
+  LLM_ADAPTER = "claude"
+  MODEL_REASONING = "claude-sonnet-5-6"
+  MODEL_FAST = "claude-haiku-5-5"
+  # Secrets (fly secrets set …): DATABASE_URL, ANTHROPIC_API_KEY, ALLOWED_EMAIL,
+  # SUPABASE_URL, TG_BOT_TOKEN, TG_WEBHOOK_SECRET
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Always on: the nudge scheduler (unit 001) must never sleep (PQ-6, R8).
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
