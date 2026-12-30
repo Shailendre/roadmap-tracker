@@ -710,7 +710,7 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["Policy"];
+                    "application/json": components["schemas"]["PolicyOverride"];
                 };
             };
             responses: {
@@ -787,6 +787,20 @@ export interface paths {
                         "application/json": components["schemas"]["Estimate"];
                     };
                 };
+                /** @description not ready: problem+json with `reasons` (no confirmed slot, no mission, slots never fit) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description the what-if rules are invalid: problem+json with `errors` */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
         delete?: never;
@@ -804,7 +818,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Fix the plan (FR-008) and activate */
+        /** Fix the plan (FR-008) and activate. The estimate is re-run on the server. */
         post: {
             parameters: {
                 query?: never;
@@ -821,9 +835,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Plan"];
+                    };
                 };
-                /** @description preconditions failed (no slot, no missions, invalid policy) */
+                /** @description preconditions failed: problem+json with `reasons` (no slot, no missions, rules not saved or invalid, already accepted) */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1571,38 +1587,78 @@ export interface components {
              */
             readonly effective_from?: string | null;
         };
-        /** @description Any subset of the Policy fields, for a what-if */
-        PolicyOverride: Record<string, never>;
-        Estimate: {
-            total_minutes?: number;
-            session_count?: number;
-            weekly_load_min?: number;
-            /** Format: date */
-            start_date?: string;
-            /** Format: date */
-            finish_date?: string;
+        /** @description Any subset of the Policy fields: a save keeps the fields left out; an estimate uses them as a what-if */
+        PolicyOverride: {
+            working_target_min?: number;
+            free_target_min?: number;
+            skip_allowance?: number;
             /** @enum {unknown} */
-            basis?: "estimated" | "mixed" | "measured";
+            skip_period?: "week" | "month" | "roadmap";
+            /** @enum {unknown} */
+            streak_rule?: "a_allowance_holds" | "b_every_miss_resets" | "c_no_allowance";
+            quiz_floor?: boolean;
+            learning_factor?: number;
+            assume_skips_used?: boolean;
+        };
+        Estimate: {
+            total_minutes: number;
+            session_count: number;
+            weekly_load_min: number;
             /** Format: date */
-            target_date?: string | null;
-            achievable?: boolean | null;
-            fixes?: {
+            start_date: string;
+            /** Format: date */
+            finish_date: string;
+            /** @enum {unknown} */
+            basis: "estimated" | "mixed" | "measured";
+            /** Format: date */
+            target_date: string | null;
+            achievable: boolean | null;
+            fixes: {
                 /** @enum {unknown} */
-                kind?: "raise_working_target" | "raise_free_target" | "mark_optional" | "move_target_date";
+                kind: "raise_working_target" | "raise_free_target" | "mark_optional" | "move_target_date";
                 /** @example +15 min on working days */
-                label?: string;
+                label: string;
                 /** Format: date */
-                finish_date?: string;
-                /** @description policy or structure change to apply */
-                patch?: Record<string, never>;
+                finish_date: string;
+                /** @description the change to apply: one of policy fields, missions to mark optional, or a new target date */
+                patch: {
+                    policy?: {
+                        working_target_min?: number;
+                        free_target_min?: number;
+                    };
+                    optional_mission_ids?: string[];
+                    /** Format: date */
+                    target_date?: string;
+                };
             }[];
             /** @description preview of the first 14 days of the plan */
-            first_days?: {
-                date?: string;
-                day_type?: string;
-                missions?: string[];
-                minutes?: number;
+            first_days: {
+                /** Format: date */
+                date: string;
+                /** @enum {unknown} */
+                day_type: "working" | "free";
+                missions: string[];
+                minutes: number;
             }[];
+        };
+        Plan: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            finish_date: string;
+            total_minutes: number;
+            session_count: number;
+            first_session: {
+                /** Format: date */
+                date: string;
+                /** @example 20:00 */
+                start_local: string;
+                /** @example After dinner, at 8:00 pm, I will study at my desk */
+                intention: string;
+            };
         };
         Job: {
             /** Format: uuid */

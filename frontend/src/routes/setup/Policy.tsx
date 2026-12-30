@@ -224,6 +224,9 @@ function PolicyForm({ roadmapId, initial, alreadySaved, slots }: {
         </div>
       )}
       {savedNow && <p role="status" className="setup__hint">Saved.</p>}
+      {(savedNow || alreadySaved) && (
+        <p><Link to={`/setup/estimate/${roadmapId}`}>Next: your finish date</Link></p>
+      )}
       {!allConfirmed && <p className="setup__hint">Tick &ldquo;Looks right&rdquo; on each setting to save.</p>}
       <button type="button" className="primary" disabled={!allConfirmed || saving} onClick={save}>Save my plan rules</button>
     </div>

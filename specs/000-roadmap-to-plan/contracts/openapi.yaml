@@ -72,7 +72,7 @@ paths:
     put:
       summary: "Save a policy. Fields left out keep their value; rule c stores 0 skips. A draft keeps one version with no start; a live roadmap's change applies from tomorrow (a second change the same day updates that version) (PP-6)."
       parameters: [{ $ref: '#/components/parameters/id' }]
-      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/PolicyOverride' } } } }
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }
         '404': { description: not found }
@@ -84,10 +84,18 @@ paths:
       summary: "Compute an estimate. The optional body overrides policy fields for a what-if (no save). ≤ 2 s (FR-007)."
       parameters: [{ $ref: '#/components/parameters/id' }]
       requestBody: { required: false, content: { application/json: { schema: { $ref: '#/components/schemas/PolicyOverride' } } } }
-      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Estimate' } } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Estimate' } } } }
+        '409': { description: "not ready: problem+json with `reasons` (no confirmed slot, no mission, slots never fit)" }
+        '422': { description: "the what-if rules are invalid: problem+json with `errors`" }
 
   /roadmaps/{id}/accept:
-    post: { summary: "Fix the plan (FR-008) and activate", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: accepted plan }, '409': { description: "preconditions failed (no slot, no missions, invalid policy)" } } }
+    post:
+      summary: "Fix the plan (FR-008) and activate. The estimate is re-run on the server."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: accepted plan, content: { application/json: { schema: { $ref: '#/components/schemas/Plan' } } } }
+        '409': { description: "preconditions failed: problem+json with `reasons` (no slot, no missions, rules not saved or invalid, already accepted)" }
 
   /roadmaps/{id}/instructor/suggestions:
     post: { summary: "3 AI name suggestions (IN-1); 503 → type a name", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: 'llm/instructor_names.schema.json' } } } } } }
@@ -284,8 +292,17 @@ components:
         assume_skips_used: { type: boolean, default: true }
         effective_from: { type: [string, 'null'], format: date, readOnly: true, description: "null for a draft (accept sets the start)" }
     PolicyOverride:
-      description: Any subset of the Policy fields, for a what-if
+      description: "Any subset of the Policy fields: a save keeps the fields left out; an estimate uses them as a what-if"
       type: object
+      properties:
+        working_target_min: { type: integer }
+        free_target_min: { type: integer }
+        skip_allowance: { type: integer }
+        skip_period: { enum: [week, month, roadmap] }
+        streak_rule: { enum: [a_allowance_holds, b_every_miss_resets, c_no_allowance] }
+        quiz_floor: { type: boolean }
+        learning_factor: { type: number }
+        assume_skips_used: { type: boolean }
     Estimate:
       type: object
       properties:
@@ -306,11 +323,36 @@ components:
               kind: { enum: [raise_working_target, raise_free_target, mark_optional, move_target_date] }
               label: { type: string, example: '+15 min on working days' }
               finish_date: { type: string, format: date }
-              patch: { type: object, description: policy or structure change to apply }
+              patch:
+                type: object
+                description: "the change to apply: one of policy fields, missions to mark optional, or a new target date"
+                properties:
+                  policy: { type: object, properties: { working_target_min: { type: integer }, free_target_min: { type: integer } } }
+                  optional_mission_ids: { type: array, items: { type: string, format: uuid } }
+                  target_date: { type: string, format: date }
+            required: [kind, label, finish_date, patch]
         first_days:
           type: array
           description: preview of the first 14 days of the plan
-          items: { type: object, properties: { date: { type: string }, day_type: { type: string }, missions: { type: array, items: { type: string } }, minutes: { type: integer } } }
+          items: { type: object, required: [date, day_type, missions, minutes], properties: { date: { type: string, format: date }, day_type: { enum: [working, free] }, missions: { type: array, items: { type: string } }, minutes: { type: integer } } }
+      required: [total_minutes, session_count, weekly_load_min, start_date, finish_date, basis, target_date, achievable, fixes, first_days]
+    Plan:
+      type: object
+      required: [id, version, start_date, finish_date, total_minutes, session_count, first_session]
+      properties:
+        id: { type: string, format: uuid }
+        version: { type: integer }
+        start_date: { type: string, format: date }
+        finish_date: { type: string, format: date }
+        total_minutes: { type: integer }
+        session_count: { type: integer }
+        first_session:
+          type: object
+          required: [date, start_local, intention]
+          properties:
+            date: { type: string, format: date }
+            start_local: { type: string, example: '20:00' }
+            intention: { type: string, example: 'After dinner, at 8:00 pm, I will study at my desk' }
     Job:
       type: object
       properties:

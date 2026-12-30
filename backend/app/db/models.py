@@ -1,6 +1,6 @@
 """ORM models (data-model.md). Each phase adds its tables with its own migration:
 0000 learner, ai_job, ai_spend, event · 0001 availability, slots, holidays · 0002 roadmap ·
-0003 station, mission · 0004 policy."""
+0003 station, mission · 0004 policy · 0005 plan, plan_item."""
 
 import uuid
 from datetime import date, datetime, time
@@ -189,7 +189,9 @@ class Roadmap(_Row, Base):
     ai_cap_usd: Mapped[Decimal] = mapped_column(Numeric(10, 4), server_default="10")
     ai_spent_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
     ai_warned_80: Mapped[bool] = mapped_column(server_default="false")
-    accepted_plan_id: Mapped[uuid.UUID | None]  # FK arrives with the plan table (0005)
+    accepted_plan_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("plan.id", ondelete="SET NULL", use_alter=True, name="fk_roadmap_accepted_plan")
+    )
     # Bumped by every structure save; a stale PUT gets 409 (design §9).
     structure_version: Mapped[int] = mapped_column(server_default="0")
 
@@ -287,6 +289,49 @@ class PolicyRow(_Row, Base):
     quiz_floor: Mapped[bool]
     learning_factor: Mapped[Decimal] = mapped_column(Numeric(3, 2))
     assume_skips_used: Mapped[bool]
+
+
+class Plan(_Row, Base):
+    """A fixed plan (FR-008): the estimate made authoritative on Accept. Unit 001 reads
+    its items to know today's mission. Never edited; a change makes a new version."""
+
+    __tablename__ = "plan"
+    __table_args__ = (
+        UniqueConstraint("roadmap_id", "version", name="uq_plan_roadmap_id_version"),
+        CheckConstraint("finish_date >= start_date", name="dates"),
+        CheckConstraint("total_minutes > 0 AND session_count > 0", name="totals"),
+    )
+    roadmap_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("roadmap.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    policy_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("policy.id"))
+    availability_version: Mapped[int]
+    start_date: Mapped[date]
+    finish_date: Mapped[date]
+    total_minutes: Mapped[int]
+    session_count: Mapped[int]
+    status: Mapped[str] = mapped_column(
+        Enum("draft", "accepted", "superseded", name="plan_status"), server_default="draft"
+    )
+
+
+class PlanItem(_Row, Base):
+    """One mission's share of one day (design §4.7)."""
+
+    __tablename__ = "plan_item"
+    __table_args__ = (
+        UniqueConstraint("plan_id", "date", "seq", name="uq_plan_item_plan_id_date_seq"),
+        CheckConstraint("minutes > 0", name="minutes"),
+    )
+    plan_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("plan.id", ondelete="CASCADE"))
+    date: Mapped[date]
+    seq: Mapped[int]
+    mission_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("mission.id", ondelete="CASCADE"), index=True
+    )
+    minutes: Mapped[int]
+    day_type: Mapped[str] = mapped_column(
+        Enum("working", "free", name="day_type", create_type=False)
+    )
 
 
 class AiJob(_Row, Base):

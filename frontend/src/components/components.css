@@ -43,3 +43,34 @@
 .danger {
   color: var(--danger);
 }
+.estimate h2 {
+  margin-bottom: 0.25rem;
+}
+.estimate__facts {
+  color: var(--muted);
+  margin: 0.25rem 0 0.75rem;
+}
+.fixes {
+  display: grid;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+}
+.fixes button {
+  text-align: left;
+}
+.preview {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+}
+.preview li.is-rest {
+  color: var(--muted);
+}

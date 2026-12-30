@@ -33,5 +33,5 @@ aidlc/inception/                                 specs/NNN-name/                
 
 ## Current state
 - The product is a learning tracker and journal with motivation design built in (D11–D21). Requirement order: addendum D > C > B > A > source.
-- Unit 000 `specs/000-roadmap-to-plan/spec.md` is approved, and so are its plan, design (`plan.md`, `design.md`, `data-model.md`, `research.md`, `contracts/`) and `tasks.md` (104 tasks). Phases 1–6 (T001–T059) are done and approved. **Now: Phase 7 (US5), a rough but honest finish date.** How to run it locally: README.md. Local stack: Podman + `supabase start` (see quickstart.md).
-- Then revise `specs/001-daily-loop-journal` (6 pivot changes at the top of the file, plus MO-2, MO-3, MO-4 from addendum C).
+- Unit 000 `specs/000-roadmap-to-plan/spec.md` is approved, and so are its plan, design (`plan.md`, `design.md`, `data-model.md`, `research.md`, `contracts/`) and `tasks.md` (104 tasks). Phases 1–7 (T001–T068) are done and approved. **Now: Phase 8 (US6), meet my instructor.** How to run it locally: README.md. Local stack: Podman + `supabase start` (see quickstart.md).
+- Then revise `specs/001-daily-loop-journal` (6 pivot changes at the top of the file, plus MO-2, MO-3, MO-4 from addendum C, and open decision D26: the daily push).

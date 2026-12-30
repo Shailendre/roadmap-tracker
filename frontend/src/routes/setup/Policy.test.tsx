@@ -106,4 +106,9 @@ describe('wizard step 4: my learning plan policy (T059, US4, PP-2 to PP-7)', () 
     await userEvent.click(await screen.findByRole('button', { name: /save my plan rules/i }))
     expect(await screen.findByText(/working-day target must be between/i)).toBeInTheDocument()
   })
+
+  it('leads on to the finish date once the rules are saved', async () => {
+    show(backend({ ...DEFAULTS, version: 1 }))
+    expect(await screen.findByRole('link', { name: /next: your finish date/i })).toHaveAttribute('href', '/setup/estimate/r1')
+  })
 })

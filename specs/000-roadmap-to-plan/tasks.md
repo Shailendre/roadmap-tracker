@@ -84,15 +84,15 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 - [x] T059 [US4] UI, wizard step 4: each setting reviewed and confirmed; streak rule a/b/c with a live sentence; skip count and period (week, month, roadmap) (`frontend/src/routes/setup/Policy.tsx`) — PP-2 to PP-7
 
 ## Phase 7: US5 (P1), rough but honest finish date · RA-3, RM-7
-- [ ] T060 [P] [US5] 🧪 Estimator example tests: totals, sessions, weekly load, finish date for a known week; factor 1.5 applied and editable (US5-1, US5-5); missions spanning days; two missions per day when ≥ 10 min remains; `assume_skips_used` removes the last N agreed days of each period (`backend/tests/unit/domain/test_estimator.py`) — RA-3, RM-7, R11
-- [ ] T061 [P] [US5] 🧪 Estimator properties: order preserved; Σ placed = Σ minutes; no day over its cap; raising a target never makes the finish later; adding a holiday never makes it earlier (`backend/tests/property/test_estimator_properties.py`) — constitution VII
-- [ ] T062 [P] [US5] 🧪 Fix tests: when the target is missed, ≤ 3 fixes, each with its date; "move target date" is included when nothing reaches the target; when the target is met, no fixes (US5-2) (`backend/tests/unit/domain/test_fixes.py`) — RM-7, FR-007
-- [ ] T063 [P] [US5] 🧪 Performance: 300 missions over 2 years, estimate + fixes < 200 ms (US5-3, SC-006) (`backend/tests/perf/test_estimator_perf.py`) — FR-007
-- [ ] T064 [P] [US5] 🧪 Accept tests: 409 with the reasons when there's no confirmed slot, no non-optional mission, or an invalid policy; on success the plan + plan_items are stored, the roadmap is active, the policy's effective_from = start, and `plan.accepted` is emitted (US5-4) (`backend/tests/api/test_accept.py`) — FR-008
-- [ ] T065 [US5] Implement `domain/estimator.py` and `domain/fixes.py` (design §4.7, §5.2) — FR-007
-- [ ] T066 [US5] Models + migration: plan, plan_item (`0005_plan.py`); PlanningService estimate (with what-if override) + accept in one transaction (`backend/app/services/planning.py`) — FR-007, FR-008
-- [ ] T067 [US5] Routes `POST /roadmaps/{id}/estimate`, `POST /roadmaps/{id}/accept` (`backend/app/api/estimate.py`) — FR-007, FR-008
-- [ ] T068 [US5] UI, wizard step 5: estimate panel (finish, load, basis label), target verdict, one-tap fixes, debounced live update, preview of the first 14 days (`frontend/src/routes/setup/Estimate.tsx`, `frontend/src/components/EstimatePanel.tsx`) — RA-3, RM-7
+- [x] T060 [P] [US5] 🧪 Estimator example tests: totals, sessions, weekly load, finish date for a known week; factor 1.5 applied to measured content and editable (US5-1, US5-5, D24); missions spanning days; two missions per day when ≥ 10 min remains; `assume_skips_used` removes the last N agreed days of each period (`backend/tests/unit/domain/test_estimator.py`) — RA-3, RM-7, R11
+- [x] T061 [P] [US5] 🧪 Estimator properties: order preserved; Σ placed = Σ minutes; no day over its cap; raising a target never makes the finish later; adding a holiday never changes the plan before its date, D25 (`backend/tests/property/test_estimator_properties.py`) — constitution VII
+- [x] T062 [P] [US5] 🧪 Fix tests: when the target is missed, ≤ 3 fixes, each with its date; "move target date" is included when nothing reaches the target; when the target is met, no fixes (US5-2) (`backend/tests/unit/domain/test_fixes.py`) — RM-7, FR-007
+- [x] T063 [P] [US5] 🧪 Performance: 300 missions over 2 years, estimate + fixes < 200 ms (US5-3, SC-006) (`backend/tests/perf/test_estimator_perf.py`) — FR-007
+- [x] T064 [P] [US5] 🧪 Accept tests: 409 with the reasons when there's no confirmed slot, no non-optional mission, or an invalid policy; on success the plan + plan_items are stored, the roadmap is active, the policy's effective_from = start, and `plan.accepted` is emitted (US5-4) (`backend/tests/api/test_accept.py`) — FR-008
+- [x] T065 [US5] Implement `domain/estimator.py` and `domain/fixes.py` (design §4.7, §5.2) — FR-007
+- [x] T066 [US5] Models + migration: plan, plan_item (`0005_plan.py`); PlanningService estimate (with what-if override) + accept in one transaction (`backend/app/services/planning.py`) — FR-007, FR-008
+- [x] T067 [US5] Routes `POST /roadmaps/{id}/estimate`, `POST /roadmaps/{id}/accept` (`backend/app/api/estimate.py`) — FR-007, FR-008
+- [x] T068 [US5] UI, wizard step 5: estimate panel (finish, load, basis label), target verdict, one-tap fixes, debounced live update, preview of the first 14 days (`frontend/src/routes/setup/Estimate.tsx`, `frontend/src/components/EstimatePanel.tsx`) — RA-3, RM-7
 
 ## Phase 8: US6 (P1), meet my instructor · IN-1, IN-2, IN-3, IN-5, IN-9
 - [ ] T069 [P] [US6] 🧪 Name suggestions: a fixture returns exactly 3 names with reasons; `NullLLM` → 503 `fallback=type_name`; a typed name is accepted (US6-1) (`backend/tests/api/test_instructor_names.py`) — IN-1

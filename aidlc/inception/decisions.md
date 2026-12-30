@@ -113,6 +113,23 @@ Consequences: addendum D (TG-1–TG-7); unit 002 extended; spec 000 US1 reworded
 Decision: the plan policy no longer picks one slot per day type. Each weekday uses its own confirmed slot (so a late Wednesday keeps its 9:30 pm slot, and a rotating shift keeps each week's times). The policy shows the confirmed slots read-only and links to edit them.
 Consequences: `policy.working_slot_id` and `free_slot_id` removed from data-model.md and the contract; T055's "slot IDs must be confirmed" becomes "the plan uses only confirmed slots" (checked by the estimator in T060).
 
+## D24 · The learning-time factor applies to measured content only ✅ DECIDED 2026-12-30
+Decision: mission minutes from the breakdown or hand entry are already learning minutes (practice included), so the estimate uses them as they are. The 1.5 factor (shown and editable in the plan rules) multiplies measured content length once deep analysis (P3) knows it.
+Consequences: T060's "factor 1.5 applied" is tested on missions with measured content (none until Phase 12); US5-5 wording unchanged.
+
+## D25 · A holiday borrows the free-day routine ✅ DECIDED 2026-12-30
+Decision: a holiday or leave day is a free day. When that weekday has no confirmed free-day slot, it uses the learner's free-day routine (their earliest free-day slot time) at the free-day target.
+Consequences: design §5.1 capacity rule extended; holidays never become rest days by accident.
+
+## D26 · The daily push, in the learner's words (input for spec 001) ⏳ OPEN 2026-12-30
+Learner's note during Phase 7: "the purpose of the app is to push me with any free slot it finds or calculates. But it is very much possible that I'm tired, or sick or out, so the day or nudge can be muted for the day or days with proper reasoning. But the idea is to provide a snippet of what would you learn if you join today, and earn points or badges and maintain your streak."
+What it adds to unit 001:
+- **Push from any free slot**, not only the confirmed one (today: nudges use confirmed slots, SC-5). Needs a decision: also nudge in other free gaps the app calculates?
+- **Mute a day or several days, with a reason** (tired, sick, out). Fits LJ-2 holidays/leave and the skip allowance; the reason is kept privately and never logged.
+- **The nudge shows a snippet** of today's mission: what you'd learn if you start now (from the fixed plan, Phase 7).
+- **Points or badges, and the streak.** MO-6 (addendum C) says milestone badges only, no points. Needs a decision: keep MO-6, or add points?
+To decide when spec 001 is revised; options with a recommendation will be put to the learner then.
+
 ## Smaller questions (defaults apply unless you change them)
 | # | Question | Default |
 |---|---|---|

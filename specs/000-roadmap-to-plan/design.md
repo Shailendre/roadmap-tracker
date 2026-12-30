@@ -361,7 +361,8 @@ flowchart TD
 - Σ placed = Σ minutes.
 - No date has more than its cap.
 - Raising a target never makes the finish later.
-- Adding a holiday never makes the finish earlier.
+- Adding a holiday never changes the plan before its date. (With D25 a holiday can be a study day, so it may make the finish earlier.)
+- Skips never remove every study day of a period: one always stays.
 
 ### 4.8 Instructor naming: sequence
 ```mermaid
@@ -645,6 +646,8 @@ day_type(date):
   if work_block exists for (w, weekday(date)): return WORKING
   return FREE
 capacity(date) = policy.target[day_type] if a confirmed slot exists for that day type on weekday(date) else 0
+  # D25: a holiday or leave day with no free-day slot on its weekday borrows the earliest free-day slot
+  # D24: minutes are the mission's own; the learning factor multiplies measured content length only
 agreed_day(date) = capacity(date) > 0
 ```
 

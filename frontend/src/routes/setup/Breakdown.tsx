@@ -2,12 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
-import type { components } from '../../api/schema'
 import { StructureEditor } from '../../components/MissionEditor'
-import { blankStation, totalMinutes, type StationDraft } from '../../lib/structure'
+import { blankStation, fromServer, toRequest, totalMinutes, type StationDraft } from '../../lib/structure'
 import './setup.css'
 
-type Structure = components['schemas']['Structure']
 type Notes = { warnings: string[]; unsized: string[] }
 
 const STEP_TEXT: Record<string, string> = {
@@ -17,31 +15,6 @@ const STEP_TEXT: Record<string, string> = {
 }
 const usd = (n: number) => '$' + n.toFixed(2)
 const BY_HAND = 'Add your stations and missions by hand. Everything after this step works the same.'
-
-/** Only the fields the server takes; read-only ones (position, state, basis) stay behind. */
-function toRequest(stations: StationDraft[], version: number) {
-  return {
-    structure_version: version,
-    stations: stations.map((s) => ({
-      id: s.id ?? null, title: s.title, project_title: s.project_title, project_description: s.project_description,
-      missions: s.missions.map((m) => ({
-        id: m.id ?? null, title: m.title, est_minutes: Number(m.est_minutes), ten_min_version: m.ten_min_version,
-        full_version: m.full_version, finish_criteria: m.finish_criteria, optional: m.optional,
-      })),
-    })),
-  }
-}
-
-function fromServer(s: Structure): StationDraft[] {
-  return (s.stations ?? []).map((st) => ({
-    id: st.id, title: st.title, project_title: st.project_title, project_description: st.project_description ?? '',
-    missions: st.missions.map((m) => ({
-      id: m.id, title: m.title, full_version: m.full_version, ten_min_version: m.ten_min_version,
-      finish_criteria: m.finish_criteria, est_minutes: m.est_minutes, optional: m.optional ?? false,
-      duration_basis: m.duration_basis,
-    })),
-  }))
-}
 
 /** Wizard step 3 (US3): the AI breaks the pasted text into stations and missions, or the learner enters them. */
 export function Breakdown({ roadmapId, pollMs = 1500 }: { roadmapId: string; pollMs?: number }) {

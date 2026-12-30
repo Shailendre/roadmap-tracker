@@ -1,4 +1,8 @@
 /** The structure editor's model and its pure edits (US3-2): split, merge, move. */
+import type { components } from '../api/schema'
+
+type Structure = components['schemas']['Structure']
+
 export type MissionDraft = {
   id?: string | null
   title: string
@@ -66,3 +70,28 @@ export function mergeWithNext(missions: MissionDraft[], i: number): MissionDraft
 
 export const totalMinutes = (stations: StationDraft[]) =>
   stations.reduce((sum, s) => sum + s.missions.reduce((t, m) => t + (Number(m.est_minutes) || 0), 0), 0)
+
+/** Only the fields the server takes; read-only ones (position, state, basis) stay behind. */
+export function toRequest(stations: StationDraft[], version: number) {
+  return {
+    structure_version: version,
+    stations: stations.map((s) => ({
+      id: s.id ?? null, title: s.title, project_title: s.project_title, project_description: s.project_description,
+      missions: s.missions.map((m) => ({
+        id: m.id ?? null, title: m.title, est_minutes: Number(m.est_minutes), ten_min_version: m.ten_min_version,
+        full_version: m.full_version, finish_criteria: m.finish_criteria, optional: m.optional,
+      })),
+    })),
+  }
+}
+
+export function fromServer(s: Structure): StationDraft[] {
+  return (s.stations ?? []).map((st) => ({
+    id: st.id, title: st.title, project_title: st.project_title, project_description: st.project_description ?? '',
+    missions: st.missions.map((m) => ({
+      id: m.id, title: m.title, full_version: m.full_version, ten_min_version: m.ten_min_version,
+      finish_criteria: m.finish_criteria, est_minutes: m.est_minutes, optional: m.optional ?? false,
+      duration_basis: m.duration_basis,
+    })),
+  }))
+}

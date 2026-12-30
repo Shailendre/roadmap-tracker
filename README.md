@@ -73,6 +73,8 @@ Check that it works:
 
 5. **Plan rules** ("Next: your plan rules" after saving missions): daily targets, your confirmed slots (read-only), skips, the streak rule with its sentence, the quiz floor and the learning-time factor. Tick "Looks right" on each, then save.
 
+6. **Finish date** ("Next: your finish date" after saving the rules): the estimate, the target-date verdict with one-tap fixes, a what-if for the daily targets and the first two weeks. "Accept this plan" makes the roadmap active and names your first session.
+
 To see the AI path without an API key, run the backend with the recorded breakdown:
 `LLM_ADAPTER=fixture LLM_FIXTURES_DIR=$PWD/tests/fixtures/llm/aieng uv run uvicorn app.main:app --reload` (from `backend/`). It always returns the same sample breakdown.
 
