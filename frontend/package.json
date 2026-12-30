@@ -11,7 +11,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "typecheck": "tsc -b --noEmit",
-    "gen:api": "npx -y -p openapi-typescript@7.13.0 -p typescript@5.9 openapi-typescript ../specs/000-roadmap-to-plan/contracts/openapi.yaml -o src/api/schema.d.ts"
+    "gen:api": "npx -y -p openapi-typescript@7.13.0 -p typescript@5.9 openapi-typescript ../specs/000-roadmap-to-plan/contracts/openapi.yaml -o src/api/schema.d.ts",
+    "e2e:full": "bash tests/e2e/full-stack.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

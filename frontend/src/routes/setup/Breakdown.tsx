@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
 import { StructureEditor } from '../../components/MissionEditor'
 import { blankStation, fromServer, toRequest, totalMinutes, type StationDraft } from '../../lib/structure'
+import { RoadmapHeader } from '../../components/RoadmapHeader'
 import './setup.css'
 
 type Notes = { warnings: string[]; unsized: string[] }
@@ -72,6 +73,7 @@ export function Breakdown({ roadmapId, pollMs = 1500 }: { roadmapId: string; pol
 
   return (
     <section className="setup">
+      <RoadmapHeader roadmapId={roadmapId} />
       <h1>Break it into missions</h1>
       <p className="setup__hint">
         Each mission fits one session, with a 10-minute version for busy days. Each station ends with something you can show.

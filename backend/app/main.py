@@ -19,6 +19,7 @@ from app.api import (
     availability,
     estimate,
     health,
+    instructor,
     jobs,
     me,
     policy,
@@ -71,6 +72,7 @@ def create_app(
     app.include_router(structure.router)
     app.include_router(policy.router)
     app.include_router(estimate.router)
+    app.include_router(instructor.router)
 
     if static_dir is not None:
         _mount_spa(app, static_dir)

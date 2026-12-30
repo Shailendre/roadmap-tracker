@@ -43,12 +43,8 @@ const STRUCTURE = {
   stations: [{ id: 's1', title: 'Basics', project_title: 'CLI', project_description: '', position: 0,
     missions: [mission('m1', 'Python'), mission('m2', 'Embeddings')] }],
 }
-const PLAN = {
-  id: 'p1', version: 1, start_date: '2027-01-04', finish_date: '2027-01-09', total_minutes: 180, session_count: 6,
-  first_session: { date: '2027-01-04', start_local: '20:00', intention: 'After dinner, at 8:00 pm, I will study at my desk' },
-}
 
-function backend(estimate: (body: unknown) => unknown = () => ESTIMATE, accept: () => unknown = () => PLAN) {
+function backend(estimate: (body: unknown) => unknown = () => ESTIMATE) {
   return fakeBackend({
     'GET /roadmaps/{id}/policy': () => POLICY,
     'POST /roadmaps/{id}/estimate': estimate,
@@ -56,7 +52,6 @@ function backend(estimate: (body: unknown) => unknown = () => ESTIMATE, accept: 
     'GET /roadmaps/{id}/structure': () => STRUCTURE,
     'PUT /roadmaps/{id}/structure': () => STRUCTURE,
     'PATCH /roadmaps/{id}': (b) => b,
-    'POST /roadmaps/{id}/accept': accept,
   })
 }
 const show = (b: ReturnType<typeof backend>) => renderWithApi(<Estimate roadmapId="r1" />, b.api)
@@ -140,24 +135,15 @@ describe('wizard step 5: a rough but honest finish date (T068, US5, RA-3, RM-7)'
     await waitFor(() => expect(b.calledWith('PUT', '/roadmaps/r1/policy')).toHaveLength(1))
   })
 
-  it('accepts the plan and names the first session (US5-4)', async () => {
-    const b = backend()
-    show(b)
-    await userEvent.click(await screen.findByRole('button', { name: /accept this plan/i }))
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      /plan accepted\. first session: mon 4 jan\. after dinner, at 8:00 pm, i will study at my desk/i)
-    expect(b.calledWith('POST', '/roadmaps/r1/accept')).toHaveLength(1)
-  })
-
-  it('lists what is missing when the plan cannot be accepted yet', async () => {
-    show(backend(undefined, () => problem(409, { reasons: ['Review and save your plan rules (step 4).'] })))
-    await userEvent.click(await screen.findByRole('button', { name: /accept this plan/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/review and save your plan rules/i)
+  it('leads on to the instructor; accepting happens on Review', async () => {
+    show(backend())
+    expect(await screen.findByRole('link', { name: /next: your instructor/i })).toHaveAttribute('href', '/setup/instructor/r1')
+    expect(screen.queryByRole('button', { name: /accept this plan/i })).not.toBeInTheDocument()
   })
 
   it('explains when there is nothing to estimate yet', async () => {
     show(backend(() => problem(409, { reasons: ['Confirm at least one study slot (step 1).'] })))
     expect(await screen.findByRole('alert')).toHaveTextContent(/confirm at least one study slot/i)
-    expect(screen.queryByRole('button', { name: /accept this plan/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /next: your instructor/i })).not.toBeInTheDocument()
   })
 })

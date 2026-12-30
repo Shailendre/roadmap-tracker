@@ -13,7 +13,10 @@ export type ApiDeps = {
   fetch?: (req: Request) => Promise<Response>
 }
 
-type Problem = { title?: string; detail?: string }
+type Problem = { title?: string; detail?: string; fallback?: string; reasons?: string[]; errors?: string[] }
+
+/** A screen shows these itself (a manual path, what's missing, field errors): no toast as well. */
+const handledOnScreen = (p: Problem) => Boolean(p.fallback || p.reasons?.length || p.errors?.length)
 
 /** Typed client for the backend, generated from contracts/openapi.yaml (`npm run gen:api`). */
 export function createApi(deps: ApiDeps) {
@@ -36,7 +39,9 @@ export function createApi(deps: ApiDeps) {
           .clone()
           .json()
           .catch(() => ({}))
-        deps.onError(problem.detail ?? problem.title ?? 'Something went wrong. Please try again.')
+        if (!handledOnScreen(problem)) {
+          deps.onError(problem.detail ?? problem.title ?? 'Something went wrong. Please try again.')
+        }
       }
       return response
     },

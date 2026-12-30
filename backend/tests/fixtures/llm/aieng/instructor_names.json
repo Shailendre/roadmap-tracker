@@ -1,0 +1,10 @@
+{
+  "output": {
+    "suggestions": [
+      {"name": "Professor Agenty", "reason": "A friendly guide for building AI agents."},
+      {"name": "Dr. Vector", "reason": "Named after the embeddings behind RAG."},
+      {"name": "Coach Tensor", "reason": "Keeps you training, one session at a time."}
+    ]
+  },
+  "usage": {"input_tokens": 120, "output_tokens": 80}
+}

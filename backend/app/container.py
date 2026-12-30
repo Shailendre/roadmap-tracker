@@ -31,6 +31,7 @@ class Container:
     clock: Clock
     budget: BudgetService
     model_reasoning: str
+    model_fast: str = "claude-haiku-5-5"
 
 
 class CharEstimate:
@@ -73,4 +74,5 @@ def build_container(settings: Settings | None = None) -> Container:
         clock=clock,
         budget=build_budget(sm, llm, s.ai_confirm_above_usd),
         model_reasoning=s.model_reasoning,
+        model_fast=s.model_fast,
     )

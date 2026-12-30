@@ -98,11 +98,30 @@ paths:
         '409': { description: "preconditions failed: problem+json with `reasons` (no slot, no missions, rules not saved or invalid, already accepted)" }
 
   /roadmaps/{id}/instructor/suggestions:
-    post: { summary: "3 AI name suggestions (IN-1); 503 → type a name", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: 'llm/instructor_names.schema.json' } } } } } }
+    post:
+      summary: "3 AI name suggestions (IN-1), asked once and kept. 503 fallback=type_name: no AI, not exactly 3, or the AI budget is spent"
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/NameSuggestions' } } } }
+        '503': { description: "problem+json with fallback=type_name" }
   /roadmaps/{id}/instructor:
-    put: { summary: "Set name + tone (IN-1, IN-5)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+    get:
+      summary: "The instructor (IN-2): name is null until chosen"
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Instructor' } } } } }
+    put:
+      summary: "Set name + tone (IN-1, IN-5); seeds the teaching notes from goal, background, why, identity (IN-3, MO-1)"
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/InstructorIn' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Instructor' } } } }
+        '409': { description: archived roadmap }
+        '422': { description: "no name, or longer than 60 characters, or an unknown tone" }
   /roadmaps/{id}/teaching-notes:
-    get: { summary: "Read the instructor's notes (IN-3)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+    get:
+      summary: "Read the instructor's notes (IN-3); editing and deleting are unit 006"
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/TeachingNote' } } } } } }
 
   /roadmaps/{id}/plan-changes:
     post:
@@ -336,6 +355,34 @@ components:
           description: preview of the first 14 days of the plan
           items: { type: object, required: [date, day_type, missions, minutes], properties: { date: { type: string, format: date }, day_type: { enum: [working, free] }, missions: { type: array, items: { type: string } }, minutes: { type: integer } } }
       required: [total_minutes, session_count, weekly_load_min, start_date, finish_date, basis, target_date, achievable, fixes, first_days]
+    NameSuggestions:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: object, required: [name, reason], properties: { name: { type: string }, reason: { type: string } } }
+    Instructor:
+      type: object
+      required: [name, tone]
+      properties:
+        name: { type: [string, 'null'] }
+        tone: { enum: [gentle, balanced, strict] }
+    InstructorIn:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60 }
+        tone: { enum: [gentle, balanced, strict], description: "left out: keeps the current tone (balanced at first)" }
+    TeachingNote:
+      type: object
+      required: [kind, text, source]
+      properties:
+        kind: { enum: [goal, background, why, identity, weak_spot, decision] }
+        text: { type: string }
+        source: { enum: [learner, system] }
     Plan:
       type: object
       required: [id, version, start_date, finish_date, total_minutes, session_count, first_session]

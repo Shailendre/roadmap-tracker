@@ -53,9 +53,10 @@ describe('the roadmap step resumes a draft instead of duplicating it', () => {
 describe('saving the roadmap goes on to the missions (step 3)', () => {
   it('opens the breakdown for the saved roadmap', async () => {
     const { default: userEvent } = await import('@testing-library/user-event')
+    let saved = false // like the server: once saved, the list holds the new draft
     const b = fakeBackend({
-      'GET /roadmaps': () => [],
-      'POST /roadmaps': () => ({ ...draft, id: 'n1' }),
+      'GET /roadmaps': () => (saved ? [{ ...draft, id: 'n1' }] : []),
+      'POST /roadmaps': () => { saved = true; return { ...draft, id: 'n1' } },
       'GET /roadmaps/{id}/structure': () => ({ structure_version: 0, stations: [] }),
     })
     render(

@@ -72,8 +72,10 @@ function RoadmapForm({ roadmapId, initial: r, onSaved }: {
         : await api.POST('/roadmaps', { body })
       if (data) {
         queryClient.setQueryData(['roadmap', data.id], data)
-        await queryClient.invalidateQueries({ queryKey: ['roadmaps'] })
+        // Move on first: refreshing the list first let step 2 redirect to the draft and drop
+        // the move to step 3 (found by the full-stack e2e).
         onSaved(data.id)
+        void queryClient.invalidateQueries({ queryKey: ['roadmaps'] })
       }
     } finally {
       setSaving(false)

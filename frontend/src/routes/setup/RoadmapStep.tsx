@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
 import { Roadmap } from './Roadmap'
@@ -17,7 +18,10 @@ export function RoadmapStep() {
     queryFn: async () => (await api.GET('/roadmaps')).data ?? [],
   })
 
-  if (!id && !fresh) {
+  // Once saved we are leaving for step 3: the list refresh must not redirect back to the draft
+  // (navigation runs in a transition, so this page stays mounted a moment; found by the e2e).
+  const [leaving, setLeaving] = useState(false)
+  if (!id && !fresh && !leaving) {
     if (list.isPending) return <p aria-busy="true">Loading…</p>
     const draft = list.data?.find((r) => r.state === 'draft')
     if (draft) return <Navigate to={`/setup/roadmap/${draft.id}`} replace />
@@ -32,9 +36,9 @@ export function RoadmapStep() {
       <Roadmap
         key={id ?? 'new'}
         roadmapId={id}
+        // Go on to step 3. Back still reopens the draft, since /setup/roadmap redirects to it.
         onSaved={(savedId) => {
-          // Keep the URL of the saved roadmap in history, then go on to step 3.
-          navigate(`/setup/roadmap/${savedId}`, { replace: true })
+          setLeaving(true)
           navigate(`/setup/breakdown/${savedId}`)
         }}
       />

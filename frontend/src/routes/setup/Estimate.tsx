@@ -2,13 +2,11 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
-import type { components } from '../../api/schema'
 import { EstimatePanel, type Fix } from '../../components/EstimatePanel'
-import { formatDate } from '../../lib/dates'
+import { RoadmapHeader } from '../../components/RoadmapHeader'
 import { fromServer, toRequest } from '../../lib/structure'
 import './setup.css'
 
-type Plan = components['schemas']['Plan']
 type Targets = { working_target_min: number; free_target_min: number }
 type Problem = { reasons?: string[]; errors?: string[] } | undefined
 
@@ -24,7 +22,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return settled
 }
 
-/** Wizard step 5 (US5): a rough but honest finish date, then Accept. */
+/** Wizard step 5 (US5): a rough but honest finish date. Accept is on Review (design §4.1). */
 export function Estimate({ roadmapId }: { roadmapId: string }) {
   const api = useApi()
   const policy = useQuery({
@@ -46,8 +44,6 @@ function EstimateStep({ roadmapId, saved }: { roadmapId: string; saved: Targets 
   const [working, setWorking] = useState(String(saved.working_target_min))
   const [free, setFree] = useState(String(saved.free_target_min))
   const [busy, setBusy] = useState(false)
-  const [problems, setProblems] = useState<string[]>([])
-  const [plan, setPlan] = useState<Plan | null>(null)
 
   const asked = useDebounced({ working: Number(working), free: Number(free) }, DEBOUNCE_MS)
   const valid = inRange(asked.working) && inRange(asked.free)
@@ -122,25 +118,12 @@ function EstimateStep({ roadmapId, saved }: { roadmapId: string; saved: Targets 
     }
   }
 
-  const accept = async () => {
-    setBusy(true)
-    setProblems([])
-    try {
-      const { data, error } = await api.POST('/roadmaps/{id}/accept', path)
-      if (data) {
-        setPlan(data)
-        await qc.invalidateQueries({ queryKey: ['roadmaps'] })
-      } else setProblems((error as Problem)?.reasons ?? ['The plan could not be accepted.'])
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const result = estimate.data
   return (
     <main className="setup">
+      <RoadmapHeader roadmapId={roadmapId} />
       <h1>Your finish date</h1>
-      <p className="setup__hint">Step 5 of 5. Try other daily targets and watch the date move. Nothing is saved until you keep it.</p>
+      <p className="setup__hint">Try other daily targets and watch the date move. Nothing is saved until you keep it.</p>
 
       <section className="setup__group" aria-label="Try other targets">
         <div className="row">
@@ -172,27 +155,10 @@ function EstimateStep({ roadmapId, saved }: { roadmapId: string; saved: Targets 
       )}
       {result?.estimate && <EstimatePanel estimate={result.estimate} onFix={applyFix} busy={busy} />}
 
-      {problems.length > 0 && (
-        <div className="card" role="alert">
-          <p>Before you accept:</p>
-          <ul>{problems.map((p) => <li key={p}>{p}</li>)}</ul>
-        </div>
+      {result?.estimate && !changed && (
+        <p><Link to={`/setup/instructor/${roadmapId}`} className="primary">Next: your instructor</Link></p>
       )}
-      {plan ? (
-        <>
-          <p role="status">
-            Plan accepted. First session: {formatDate(plan.first_session.date)}. {plan.first_session.intention}.
-          </p>
-          <Link to="/" className="primary">Go to Today</Link>
-        </>
-      ) : (
-        result?.estimate && (
-          <button type="button" className="primary" disabled={busy || changed} onClick={accept}>
-            Accept this plan
-          </button>
-        )
-      )}
-      {changed && !plan && <p className="setup__hint">Keep or undo the new targets before accepting.</p>}
+      {changed && <p className="setup__hint">Keep or undo the new targets before going on.</p>}
       <p><Link to={`/setup/policy/${roadmapId}`}>Back to your plan rules</Link></p>
     </main>
   )

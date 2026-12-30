@@ -73,7 +73,9 @@ Check that it works:
 
 5. **Plan rules** ("Next: your plan rules" after saving missions): daily targets, your confirmed slots (read-only), skips, the streak rule with its sentence, the quiz floor and the learning-time factor. Tick "Looks right" on each, then save.
 
-6. **Finish date** ("Next: your finish date" after saving the rules): the estimate, the target-date verdict with one-tap fixes, a what-if for the daily targets and the first two weeks. "Accept this plan" makes the roadmap active and names your first session.
+6. **Finish date** ("Next: your finish date" after saving the rules): the estimate, the target-date verdict with one-tap fixes, a what-if for the daily targets and the first two weeks.
+7. **Instructor** ("Next: your instructor"): three suggested names with reasons (with AI), or type your own, and a tone: gentle, balanced or strict. The name then shows at the top of every roadmap page.
+8. **Review** ("Next: review your plan"): everything at a glance. "Accept this plan" makes the roadmap active and names your first session with your instructor.
 
 To see the AI path without an API key, run the backend with the recorded breakdown:
 `LLM_ADAPTER=fixture LLM_FIXTURES_DIR=$PWD/tests/fixtures/llm/aieng uv run uvicorn app.main:app --reload` (from `backend/`). It always returns the same sample breakdown.
@@ -100,6 +102,8 @@ uv run ruff check . && uv run mypy && uv run lint-imports
 cd ../frontend
 npm test                      # component tests
 npm run e2e                   # browser test at phone size (builds and serves the app itself)
+npm run e2e:full              # the whole wizard, with and without AI, on throwaway backends
+                              # (needs `supabase start`; uses ports 8011, 8012 and 4173)
 npm run lint && npm run typecheck
 ```
 DB tests use their own throwaway `app_test` database, so your local data is never touched.

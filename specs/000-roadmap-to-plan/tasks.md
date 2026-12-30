@@ -95,15 +95,15 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 - [x] T068 [US5] UI, wizard step 5: estimate panel (finish, load, basis label), target verdict, one-tap fixes, debounced live update, preview of the first 14 days (`frontend/src/routes/setup/Estimate.tsx`, `frontend/src/components/EstimatePanel.tsx`) — RA-3, RM-7
 
 ## Phase 8: US6 (P1), meet my instructor · IN-1, IN-2, IN-3, IN-5, IN-9
-- [ ] T069 [P] [US6] 🧪 Name suggestions: a fixture returns exactly 3 names with reasons; `NullLLM` → 503 `fallback=type_name`; a typed name is accepted (US6-1) (`backend/tests/api/test_instructor_names.py`) — IN-1
-- [ ] T070 [P] [US6] 🧪 Instructor set: tone defaults to balanced and accepts gentle or strict (US6-2); teaching notes are seeded from goal, background, why and identity (only the ones that exist) and readable through `GET /teaching-notes` (US6-3) (`backend/tests/api/test_instructor.py`) — IN-3, IN-5, MO-1
-- [ ] T071 [US6] Models + migration: instructor, teaching_note (`0006_instructor.py`); InstructorService; names prompt (haiku-5-5) (`backend/app/services/instructor.py`, `backend/app/ai/prompts/instructor_names.md`) — FR-009
-- [ ] T072 [US6] Routes: suggestions, `PUT instructor`, `GET teaching-notes` (`backend/app/api/instructor.py`) — FR-009
-- [ ] T073 [US6] UI, wizard step 6 + Review: 3 name cards or type your own, tone picker; the instructor name is in the header of every roadmap page (US6-4) (`frontend/src/routes/setup/Instructor.tsx`, `frontend/src/routes/setup/Review.tsx`, `frontend/src/components/RoadmapHeader.tsx`) — IN-1, IN-2, IN-5
+- [x] T069 [P] [US6] 🧪 Name suggestions: a fixture returns exactly 3 names with reasons; `NullLLM` → 503 `fallback=type_name`; a typed name is accepted (US6-1) (`backend/tests/api/test_instructor_names.py`) — IN-1
+- [x] T070 [P] [US6] 🧪 Instructor set: tone defaults to balanced and accepts gentle or strict (US6-2); teaching notes are seeded from goal, background, why and identity (only the ones that exist) and readable through `GET /teaching-notes` (US6-3) (`backend/tests/api/test_instructor.py`) — IN-3, IN-5, MO-1
+- [x] T071 [US6] Models + migration: instructor, teaching_note (`0006_instructor.py`); InstructorService; names prompt (haiku-5-5) (`backend/app/services/instructor.py`, `backend/app/ai/prompts/instructor_names.md`) — FR-009
+- [x] T072 [US6] Routes: suggestions, `PUT instructor`, `GET teaching-notes` (`backend/app/api/instructor.py`) — FR-009
+- [x] T073 [US6] UI, wizard step 6 + Review: 3 name cards or type your own, tone picker; the instructor name is in the header of every roadmap page (US6-4) (`frontend/src/routes/setup/Instructor.tsx`, `frontend/src/routes/setup/Review.tsx`, `frontend/src/components/RoadmapHeader.tsx`) — IN-1, IN-2, IN-5
 
 **Checkpoint P1, MVP setup:**
-- [ ] T074 [P] 🧪 E2E: the full wizard with `NullLLM` reaches an accepted plan (SC-005) (`frontend/tests/e2e/setup-manual.spec.ts`)
-- [ ] T075 [P] 🧪 E2E: the full wizard with breakdown fixtures; time on task is measured ≤ 10 min in a scripted run (SC-001); test 1 slot check (SC-002); instructor name in the header (US6-4) (`frontend/tests/e2e/setup-ai.spec.ts`)
+- [x] T074 [P] 🧪 E2E: the full wizard with `NullLLM` reaches an accepted plan (SC-005) (`frontend/tests/e2e/setup-manual.spec.ts`)
+- [x] T075 [P] 🧪 E2E: the full wizard with breakdown fixtures; time on task is measured ≤ 10 min in a scripted run (SC-001); test 1 slot check (SC-002); instructor name in the header (US6-4) (`frontend/tests/e2e/setup-ai.spec.ts`)
 - [ ] T076 Demo to the human on a real AIENG1000x paste (live Claude); record the cost against ≤ $0.50 (SC-004); tick the gate in `aidlc/audit.md`
 
 ---

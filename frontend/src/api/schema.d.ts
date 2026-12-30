@@ -863,7 +863,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 3 AI name suggestions (IN-1); 503 → type a name */
+        /** 3 AI name suggestions (IN-1), asked once and kept. 503 fallback=type_name: no AI, not exactly 3, or the AI budget is spent */
         post: {
             parameters: {
                 query?: never;
@@ -881,8 +881,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["instructor_names.schema"];
+                        "application/json": components["schemas"]["NameSuggestions"];
                     };
+                };
+                /** @description problem+json with fallback=type_name */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -899,9 +906,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        /** Set name + tone (IN-1, IN-5) */
-        put: {
+        /** The instructor (IN-2): name is null until chosen */
+        get: {
             parameters: {
                 query?: never;
                 header?: never;
@@ -914,6 +920,49 @@ export interface paths {
             responses: {
                 /** @description ok */
                 200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Instructor"];
+                    };
+                };
+            };
+        };
+        /** Set name + tone (IN-1, IN-5); seeds the teaching notes from goal, background, why, identity (IN-3, MO-1) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: components["parameters"]["id"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["InstructorIn"];
+                };
+            };
+            responses: {
+                /** @description ok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Instructor"];
+                    };
+                };
+                /** @description archived roadmap */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description no name, or longer than 60 characters, or an unknown tone */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -935,7 +984,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the instructor's notes (IN-3) */
+        /** Read the instructor's notes (IN-3); editing and deleting are unit 006 */
         get: {
             parameters: {
                 query?: never;
@@ -952,7 +1001,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["TeachingNote"][];
+                    };
                 };
             };
         };
@@ -1641,6 +1692,32 @@ export interface components {
                 minutes: number;
             }[];
         };
+        NameSuggestions: {
+            suggestions: {
+                name: string;
+                reason: string;
+            }[];
+        };
+        Instructor: {
+            name: string | null;
+            /** @enum {unknown} */
+            tone: "gentle" | "balanced" | "strict";
+        };
+        InstructorIn: {
+            name: string;
+            /**
+             * @description left out: keeps the current tone (balanced at first)
+             * @enum {unknown}
+             */
+            tone?: "gentle" | "balanced" | "strict";
+        };
+        TeachingNote: {
+            /** @enum {unknown} */
+            kind: "goal" | "background" | "why" | "identity" | "weak_spot" | "decision";
+            text: string;
+            /** @enum {unknown} */
+            source: "learner" | "system";
+        };
         Plan: {
             /** Format: uuid */
             id: string;
@@ -1686,18 +1763,6 @@ export interface components {
                 kind?: string;
                 model?: string;
                 cost_usd?: number;
-            }[];
-        };
-        /**
-         * InstructorNames
-         * @description IN-1. Model: claude-haiku-5-5. Input: goal and kind only. Exactly 3 is checked in code.
-         */
-        "instructor_names.schema": {
-            suggestions: {
-                /** @description e.g. Professor Agenty */
-                name: string;
-                /** @description One short line on why it fits the subject */
-                reason: string;
             }[];
         };
     };

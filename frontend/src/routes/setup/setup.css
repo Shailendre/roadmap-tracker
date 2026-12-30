@@ -168,3 +168,10 @@ details.setup__group summary {
   border-top: 1px solid var(--line);
   padding-top: 0.25rem;
 }
+.review dt {
+  font-weight: 600;
+  margin-top: 0.6rem;
+}
+.review dd {
+  margin: 0.15rem 0 0;
+}

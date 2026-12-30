@@ -48,6 +48,14 @@ describe('API client (T027, R6)', () => {
     expect(d.onForbidden).toHaveBeenCalledOnce()
   })
 
+  it('no toast for problems the screen shows itself: AI fallback, reasons, field errors', async () => {
+    for (const extra of [{ fallback: 'type_name' }, { reasons: ['Confirm a slot'] }, { errors: ['too long'] }]) {
+      const d = deps(problem(503, { title: 'Unavailable', detail: 'No AI', ...extra }))
+      await createApi({ ...d, baseUrl: 'http://test/api' }).GET('/me')
+      expect(d.onError).not.toHaveBeenCalled()
+    }
+  })
+
   it('other errors show the problem detail, else the title', async () => {
     const d1 = deps(problem(409, { title: 'Conflict', detail: 'Not waiting for confirmation' }))
     await createApi({ ...d1, baseUrl: 'http://test/api' }).GET('/me')

@@ -5,6 +5,7 @@ import { useApi } from '../../api/ApiProvider'
 import type { components } from '../../api/schema'
 import { formatDays } from '../../lib/days'
 import { streakSentence, type SkipPeriod, type StreakRule } from '../../lib/streak'
+import { RoadmapHeader } from '../../components/RoadmapHeader'
 import './setup.css'
 
 type Saved = components['schemas']['Policy']
@@ -132,6 +133,7 @@ function PolicyForm({ roadmapId, initial, alreadySaved, slots }: {
 
   return (
     <div className="setup">
+      <RoadmapHeader roadmapId={roadmapId} />
       <h1>Your plan rules</h1>
       <p className="setup__hint">These are your rules for this roadmap. Check each one, change what doesn&rsquo;t fit, then save.</p>
 

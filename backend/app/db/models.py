@@ -1,6 +1,6 @@
 """ORM models (data-model.md). Each phase adds its tables with its own migration:
 0000 learner, ai_job, ai_spend, event · 0001 availability, slots, holidays · 0002 roadmap ·
-0003 station, mission · 0004 policy · 0005 plan, plan_item."""
+0003 station, mission · 0004 policy · 0005 plan, plan_item · 0006 instructor, teaching_note."""
 
 import uuid
 from datetime import date, datetime, time
@@ -332,6 +332,39 @@ class PlanItem(_Row, Base):
     day_type: Mapped[str] = mapped_column(
         Enum("working", "free", name="day_type", create_type=False)
     )
+
+
+TONES = ("gentle", "balanced", "strict")
+NOTE_KINDS = ("goal", "background", "why", "identity", "weak_spot", "decision")
+
+
+class Instructor(_Row, Base):
+    """The roadmap's named instructor and tone (IN-1, IN-2, IN-5). The row may exist
+    before a name is chosen, to keep the AI suggestions (asked once, paid once)."""
+
+    __tablename__ = "instructor"
+    __table_args__ = (
+        CheckConstraint("name IS NULL OR char_length(name) BETWEEN 1 AND 60", name="name"),
+    )
+    roadmap_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("roadmap.id", ondelete="CASCADE"), unique=True
+    )
+    name: Mapped[str | None] = mapped_column(Text)
+    tone: Mapped[str] = mapped_column(Enum(*TONES, name="tone"), server_default="balanced")
+    suggestions: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
+
+
+class TeachingNote(_Row, Base):
+    """What the instructor knows about this learner for this roadmap (IN-3, MO-1).
+    Free text: never logged and never put in an event (constitution IV)."""
+
+    __tablename__ = "teaching_note"
+    instructor_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("instructor.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(Enum(*NOTE_KINDS, name="note_kind"))
+    text: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Enum("learner", "system", name="note_source"))
 
 
 class AiJob(_Row, Base):
