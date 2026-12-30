@@ -33,14 +33,14 @@ paths:
     post: { summary: "Mark a date as holiday or leave (LJ-2); marking it again changes the kind", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Holiday' } } } }, responses: { '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/Holiday' } } } } } }
 
   /roadmaps:
-    get: { summary: "List roadmaps (active first)", responses: { '200': { description: ok } } }
+    get: { summary: "List roadmaps (active first, then newest first; archived left out)", responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Roadmap' } } } } } } }
     post:
       summary: "Create a roadmap draft (RM-1, RM-2, MO-1)"
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/RoadmapCreate' } } } }
       responses: { '201': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Roadmap' } } } } }
   /roadmaps/{id}:
-    get: { summary: "Roadmap with stations, missions, policy, instructor and budget", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
-    patch: { summary: "Edit the goal, why, identity, target date, …", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+    get: { summary: "Roadmap with stations, missions, policy, instructor and budget (later phases add them)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Roadmap' } } } }, '404': { description: not found } } }
+    patch: { summary: "Edit the goal, why, identity, target date, … (only the fields sent change; null clears an optional field)", parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/RoadmapPatch' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Roadmap' } } } }, '404': { description: not found } } }
   /roadmaps/{id}/activate:
     post: { summary: "Make this roadmap the active one; deactivates the other (RM-9)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok }, '409': { description: not accepted yet } } }
 
@@ -181,10 +181,28 @@ components:
     RoadmapCreate:
       type: object
       required: [goal, raw_input, kind]
+      description: "Text is stored exactly as given; a blank optional text means not given (null). why and identity are never invented (MO-1)."
       properties:
-        title: { type: string }
+        title: { type: [string, 'null'], maxLength: 200 }
+        goal: { type: string, minLength: 1, maxLength: 500 }
+        raw_input: { type: string, minLength: 1, maxLength: 50000, description: "the pasted roadmap: text, links or both (RM-2)" }
+        kind: { enum: [technical, other] }
+        skills: { type: [string, 'null'], maxLength: 2000 }
+        background: { type: [string, 'null'], maxLength: 2000 }
+        interests: { type: [string, 'null'], maxLength: 2000 }
+        budget_amount: { type: [number, 'null'], minimum: 0 }
+        budget_currency: { type: [string, 'null'], pattern: '^[A-Z]{3}$', description: "required with budget_amount" }
+        target_date: { type: [string, 'null'], format: date, description: "today or later, in the learner's zone" }
+        why: { type: [string, 'null'], maxLength: 2000 }
+        identity_statement: { type: [string, 'null'], maxLength: 300, description: "completes \"I'm becoming …\"" }
+    RoadmapPatch:
+      type: object
+      additionalProperties: false
+      description: "Any RoadmapCreate field. goal, raw_input and kind cannot be null."
+      properties:
+        title: { type: [string, 'null'] }
         goal: { type: string }
-        raw_input: { type: string, maxLength: 50000 }
+        raw_input: { type: string }
         kind: { enum: [technical, other] }
         skills: { type: [string, 'null'] }
         background: { type: [string, 'null'] }
@@ -196,9 +214,14 @@ components:
         identity_statement: { type: [string, 'null'] }
     Roadmap:
       allOf: [{ $ref: '#/components/schemas/RoadmapCreate' }]
+      required: [id, state, ai_cap_usd, ai_spent_usd, policy_defaults, created_at]
       properties:
         id: { type: string, format: uuid }
         state: { enum: [draft, active, inactive, archived] }
+        ai_cap_usd: { type: number, description: "lifetime AI cap, default 10 (D7)" }
+        ai_spent_usd: { type: number }
+        policy_defaults: { $ref: '#/components/schemas/Policy', description: "what the kind implies (GN-1); the saved policy (US4) overrides it" }
+        created_at: { type: string, format: date-time }
     Mission:
       type: object
       required: [title, full_version, ten_min_version, finish_criteria, est_minutes]

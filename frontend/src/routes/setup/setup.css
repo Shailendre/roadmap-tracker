@@ -136,3 +136,19 @@
   display: grid;
   gap: 0.5rem;
 }
+.field textarea {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: inherit;
+  resize: vertical;
+}
+details.setup__group summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}

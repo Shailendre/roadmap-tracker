@@ -57,10 +57,10 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 - [x] T038 [US1] UI: suggested slots → confirm, move or remove, plus "After ⟨cue⟩, at ⟨time⟩, I will study at ⟨place⟩" (`frontend/src/routes/setup/Slots.tsx`) — SC-5, MO-2
 
 ## Phase 4: US2 (P1), roadmap, goal, why · RM-1, RM-2, GN-1, MO-1
-- [ ] T039 [P] [US2] 🧪 API tests: create needs goal + raw_input + kind (US2-1); free text with links is accepted up to 50k characters (US2-2); kind sets the quiz-floor default (US2-3); why and identity are optional, editable, and stored exactly as given (US2-4) (`backend/tests/api/test_roadmaps_create.py`) — RM-1, RM-2, GN-1, MO-1
-- [ ] T040 [US2] Models + migration: roadmap (state, AI cap fields, why, identity) (`backend/migrations/versions/0002_roadmap.py`) — FR-003
-- [ ] T041 [US2] RoadmapService create, get, patch + routers (`backend/app/services/roadmaps.py`, `backend/app/api/roadmaps.py`) — FR-003
-- [ ] T042 [US2] UI, wizard step 2: paste area, goal, optional details, kind, why, "I'm becoming…" (`frontend/src/routes/setup/Roadmap.tsx`) — RM-1, RM-2, MO-1
+- [x] T039 [P] [US2] 🧪 API tests: create needs goal + raw_input + kind (US2-1); free text with links is accepted up to 50k characters (US2-2); kind sets the quiz-floor default (US2-3); why and identity are optional, editable, and stored exactly as given (US2-4) (`backend/tests/api/test_roadmaps_create.py`) — RM-1, RM-2, GN-1, MO-1
+- [x] T040 [US2] Models + migration: roadmap (state, AI cap fields, why, identity) (`backend/migrations/versions/0002_roadmap.py`) — FR-003
+- [x] T041 [US2] RoadmapService create, get, patch + routers (`backend/app/services/roadmaps.py`, `backend/app/api/roadmaps.py`) — FR-003
+- [x] T042 [US2] UI, wizard step 2: paste area, goal, optional details, kind, why, "I'm becoming…" (`frontend/src/routes/setup/Roadmap.tsx`) — RM-1, RM-2, MO-1
 
 ## Phase 5: US3 (P1), quick breakdown into missions · RA-0, RM-5, RM-6, IN-9
 - [ ] T043 [P] [US3] 🧪 Validation tests: a mission must have `ten_min_version` and `finish_criteria`; 5 ≤ est_minutes ≤ 600; every station has ≥ 1 mission + a project; titles ≤ 200 characters (`backend/tests/unit/domain/test_validation.py`) — RM-5, RM-6, FR-004

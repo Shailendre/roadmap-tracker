@@ -95,8 +95,9 @@ erDiagram
 | Column | Type | Notes |
 |---|---|---|
 | id, learner_id | uuid | |
-| title, goal | text | goal required |
-| raw_input | text | the pasted roadmap exactly as given |
+| title | text null | optional name; the UI falls back to the goal |
+| goal | text | required, ≤ 500 characters |
+| raw_input | text | the pasted roadmap exactly as given, ≤ 50,000 characters (never trimmed) |
 | skills, background, interests | text null | RM-1 |
 | budget_amount | numeric null; `budget_currency` char(3) | |
 | target_date | date null | |
@@ -109,6 +110,8 @@ erDiagram
 | accepted_plan_id | uuid null | |
 
 Partial unique index: `(learner_id) WHERE state = 'active'`. This enforces exactly one active roadmap (RM-9).
+
+A blank optional answer is stored as NULL ("not given"), so nothing downstream mistakes it for an answer (MO-1). Checks: `budget_amount ≥ 0` and needs `budget_currency`; `ai_cap_usd ≥ 0`. The kind's policy defaults (quiz floor on for technical, GN-1) are computed, not stored, until a policy is saved (US4).
 
 ### instructor / teaching_note
 - `instructor(roadmap_id unique, name, tone enum(gentle, balanced, strict) default balanced, suggestions jsonb)`

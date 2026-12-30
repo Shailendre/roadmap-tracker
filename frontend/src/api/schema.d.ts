@@ -329,7 +329,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List roadmaps (active first) */
+        /** List roadmaps (active first, then newest first; archived left out) */
         get: {
             parameters: {
                 query?: never;
@@ -344,7 +344,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Roadmap"][];
+                    };
                 };
             };
         };
@@ -387,7 +389,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Roadmap with stations, missions, policy, instructor and budget */
+        /** Roadmap with stations, missions, policy, instructor and budget (later phases add them) */
         get: {
             parameters: {
                 query?: never;
@@ -404,6 +406,15 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
+                    content: {
+                        "application/json": components["schemas"]["Roadmap"];
+                    };
+                };
+                /** @description not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
                     content?: never;
                 };
             };
@@ -413,7 +424,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Edit the goal, why, identity, target date, … */
+        /** Edit the goal, why, identity, target date, … (only the fields sent change; null clears an optional field) */
         patch: {
             parameters: {
                 query?: never;
@@ -423,10 +434,23 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RoadmapPatch"];
+                };
+            };
             responses: {
                 /** @description ok */
                 200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Roadmap"];
+                    };
+                };
+                /** @description not found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1359,12 +1383,36 @@ export interface components {
             /** @enum {unknown} */
             kind: "holiday" | "leave";
         };
+        /** @description Text is stored exactly as given; a blank optional text means not given (null). why and identity are never invented (MO-1). */
         RoadmapCreate: {
-            title?: string;
+            title?: string | null;
             goal: string;
+            /** @description the pasted roadmap: text, links or both (RM-2) */
             raw_input: string;
             /** @enum {unknown} */
             kind: "technical" | "other";
+            skills?: string | null;
+            background?: string | null;
+            interests?: string | null;
+            budget_amount?: number | null;
+            /** @description required with budget_amount */
+            budget_currency?: string | null;
+            /**
+             * Format: date
+             * @description today or later, in the learner's zone
+             */
+            target_date?: string | null;
+            why?: string | null;
+            /** @description completes "I'm becoming …" */
+            identity_statement?: string | null;
+        };
+        /** @description Any RoadmapCreate field. goal, raw_input and kind cannot be null. */
+        RoadmapPatch: {
+            title?: string | null;
+            goal?: string;
+            raw_input?: string;
+            /** @enum {unknown} */
+            kind?: "technical" | "other";
             skills?: string | null;
             background?: string | null;
             interests?: string | null;
@@ -1377,9 +1425,16 @@ export interface components {
         };
         Roadmap: {
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** @enum {unknown} */
-            state?: "draft" | "active" | "inactive" | "archived";
+            state: "draft" | "active" | "inactive" | "archived";
+            /** @description lifetime AI cap, default 10 (D7) */
+            ai_cap_usd: number;
+            ai_spent_usd: number;
+            /** @description what the kind implies (GN-1); the saved policy (US4) overrides it */
+            policy_defaults: components["schemas"]["Policy"];
+            /** Format: date-time */
+            created_at: string;
         } & components["schemas"]["RoadmapCreate"];
         Mission: {
             /** Format: uuid */

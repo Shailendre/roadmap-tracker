@@ -11,6 +11,7 @@ import { readConfig } from './config'
 import { AppShell } from './layout/AppShell'
 import { Placeholder } from './routes/Placeholder'
 import { Settings } from './routes/Settings'
+import { RoadmapStep } from './routes/setup/RoadmapStep'
 import { Slots } from './routes/setup/Slots'
 import { Week } from './routes/setup/Week'
 import { Today } from './routes/Today'
@@ -61,6 +62,8 @@ export default function App({
                       <Route path="/" element={<Today />} />
                       <Route path="/setup" element={<SetupWeek />} />
                       <Route path="/setup/slots" element={<Slots />} />
+                      <Route path="/setup/roadmap" element={<RoadmapStep />} />
+                      <Route path="/setup/roadmap/:id" element={<RoadmapStep />} />
                       <Route path="/journal" element={<Placeholder title="Journal" />} />
                       <Route path="/roadmaps" element={<Placeholder title="Roadmaps" />} />
                       <Route path="/settings" element={<Settings />} />

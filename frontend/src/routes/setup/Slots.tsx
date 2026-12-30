@@ -109,7 +109,7 @@ export function Slots() {
               </li>
             ))}
           </ul>
-          <Link to="/roadmaps" className="primary">Next: your roadmap</Link>
+          <Link to="/setup/roadmap" className="primary">Next: your roadmap</Link>
         </>
       )}
     </section>

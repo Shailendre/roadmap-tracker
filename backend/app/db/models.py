@@ -1,6 +1,5 @@
-"""ORM models. Phase 2 baseline: learner (identity only), ai_job, ai_spend, event.
-Later units add columns and tables with their own migrations (data-model.md).
-`roadmap_id` columns get their foreign key when the roadmap table arrives (0002)."""
+"""ORM models (data-model.md). Each phase adds its tables with its own migration:
+0000 learner, ai_job, ai_spend, event · 0001 availability, slots, holidays · 0002 roadmap."""
 
 import uuid
 from datetime import date, datetime, time
@@ -8,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
+    CHAR,
     CheckConstraint,
     Enum,
     ForeignKey,
@@ -144,6 +144,53 @@ class Holiday(_Row, Base):
     kind: Mapped[str] = mapped_column(Enum("holiday", "leave", name="holiday_kind"))
 
 
+ROADMAP_STATES = ("draft", "active", "inactive", "archived")
+
+
+class Roadmap(_Row, Base):
+    """What the learner brings (FR-003): text kept exactly as pasted, plus the goal,
+    the optional details, the kind, and the why and identity, which are never invented
+    (MO-1). It also holds the lifetime AI cap and the running spend (D7)."""
+
+    __tablename__ = "roadmap"
+    __table_args__ = (
+        # Exactly one active roadmap per learner (RM-9).
+        Index(
+            "uq_roadmap_one_active",
+            "learner_id",
+            unique=True,
+            postgresql_where=text("state = 'active'"),
+        ),
+        CheckConstraint("ai_cap_usd >= 0", name="ai_cap_usd"),
+        CheckConstraint("budget_amount IS NULL OR budget_amount >= 0", name="budget_amount"),
+        CheckConstraint(
+            "(budget_amount IS NULL) OR (budget_currency IS NOT NULL)", name="budget_currency"
+        ),
+    )
+    learner_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("learner.id", ondelete="CASCADE"), index=True
+    )
+    title: Mapped[str | None] = mapped_column(Text)
+    goal: Mapped[str] = mapped_column(Text)
+    raw_input: Mapped[str] = mapped_column(Text)
+    kind: Mapped[str] = mapped_column(Enum("technical", "other", name="roadmap_kind"))
+    skills: Mapped[str | None] = mapped_column(Text)
+    background: Mapped[str | None] = mapped_column(Text)
+    interests: Mapped[str | None] = mapped_column(Text)
+    budget_amount: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    budget_currency: Mapped[str | None] = mapped_column(CHAR(3))
+    target_date: Mapped[date | None]
+    why: Mapped[str | None] = mapped_column(Text)
+    identity_statement: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(
+        Enum(*ROADMAP_STATES, name="roadmap_state"), server_default="draft"
+    )
+    ai_cap_usd: Mapped[Decimal] = mapped_column(Numeric(10, 4), server_default="10")
+    ai_spent_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
+    ai_warned_80: Mapped[bool] = mapped_column(server_default="false")
+    accepted_plan_id: Mapped[uuid.UUID | None]  # FK arrives with the plan table (0005)
+
+
 class AiJob(_Row, Base):
     __tablename__ = "ai_job"
     __table_args__ = (Index("ix_ai_job_status_created_at", "status", "created_at"),)
@@ -151,7 +198,9 @@ class AiJob(_Row, Base):
     learner_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("learner.id", ondelete="CASCADE"), index=True
     )
-    roadmap_id: Mapped[uuid.UUID | None]
+    roadmap_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("roadmap.id", ondelete="CASCADE"), index=True
+    )
     kind: Mapped[str] = mapped_column(Enum(*JOB_KINDS, name="job_kind"))
     status: Mapped[str] = mapped_column(Enum(*JOB_STATUSES, name="job_status"))
     model: Mapped[str | None] = mapped_column(Text)
@@ -175,7 +224,9 @@ class AiSpend(_Row, Base):
     job_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("ai_job.id", ondelete="CASCADE"), index=True
     )
-    roadmap_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    roadmap_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("roadmap.id", ondelete="CASCADE"), index=True
+    )
     model: Mapped[str] = mapped_column(Text)
     input_tokens: Mapped[int] = mapped_column(server_default="0")
     output_tokens: Mapped[int] = mapped_column(server_default="0")
