@@ -85,6 +85,7 @@ describe('wizard step 3: a quick breakdown into missions (T053, RA-0, IN-9, PQ-8
       ] }],
     })
     expect(await screen.findByRole('status')).toHaveTextContent(/saved/i)
+    expect(screen.getByRole('link', { name: /next: your plan rules/i })).toHaveAttribute('href', '/setup/policy/r1')
   })
 
   it('keeps edits: rename, split, merge, reorder, optional (US3-2)', async () => {

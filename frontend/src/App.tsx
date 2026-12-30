@@ -12,6 +12,7 @@ import { AppShell } from './layout/AppShell'
 import { Placeholder } from './routes/Placeholder'
 import { Settings } from './routes/Settings'
 import { Breakdown } from './routes/setup/Breakdown'
+import { Policy } from './routes/setup/Policy'
 import { RoadmapStep } from './routes/setup/RoadmapStep'
 import { Slots } from './routes/setup/Slots'
 import { Week } from './routes/setup/Week'
@@ -29,6 +30,11 @@ function SetupWeek() {
 function SetupBreakdown() {
   const { id } = useParams()
   return <Breakdown key={id} roadmapId={id!} />
+}
+
+function SetupPolicy() {
+  const { id } = useParams()
+  return <Policy key={id} roadmapId={id!} />
 }
 
 export default function App({
@@ -71,6 +77,7 @@ export default function App({
                       <Route path="/setup/roadmap" element={<RoadmapStep />} />
                       <Route path="/setup/roadmap/:id" element={<RoadmapStep />} />
                       <Route path="/setup/breakdown/:id" element={<SetupBreakdown />} />
+                      <Route path="/setup/policy/:id" element={<SetupPolicy />} />
                       <Route path="/journal" element={<Placeholder title="Journal" />} />
                       <Route path="/roadmaps" element={<Placeholder title="Roadmaps" />} />
                       <Route path="/settings" element={<Settings />} />

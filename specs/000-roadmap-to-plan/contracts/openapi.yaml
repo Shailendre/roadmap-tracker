@@ -68,8 +68,16 @@ paths:
         '422': { description: 'validation errors: problem with errors = ["station 2, mission 1: 10-minute version is required", …]' }
 
   /roadmaps/{id}/policy:
-    get: { summary: "Current policy version", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } } } }
-    put: { summary: "Save a policy (new version effective tomorrow if active)", parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }, responses: { '200': { description: ok } } }
+    get: { summary: "Current policy version; version 0 = the kind's defaults, nothing saved yet", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }, '404': { description: not found } } }
+    put:
+      summary: "Save a policy. Fields left out keep their value; rule c stores 0 skips. A draft keeps one version with no start; a live roadmap's change applies from tomorrow (a second change the same day updates that version) (PP-6)."
+      parameters: [{ $ref: '#/components/parameters/id' }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } }
+        '404': { description: not found }
+        '409': { description: archived roadmap }
+        '422': { description: 'problem with errors = ["working-day target must be between 10 and 240 minutes", …]' }
 
   /roadmaps/{id}/estimate:
     post:
@@ -262,19 +270,19 @@ components:
               missions: { type: array, items: { $ref: '#/components/schemas/Mission' } }
     Policy:
       type: object
+      description: "The learner's rules for a roadmap (FR-005). Slots are not part of it: the plan uses every confirmed slot (D23)."
       properties:
-        working_target_min: { type: integer, default: 30 }
-        free_target_min: { type: integer, default: 60 }
-        working_slot_id: { type: string, format: uuid }
-        free_slot_id: { type: string, format: uuid }
-        skip_allowance: { type: integer, default: 2 }
+        version: { type: integer, readOnly: true, description: "0 = defaults, not saved yet" }
+        working_target_min: { type: integer, minimum: 10, maximum: 240, default: 30 }
+        free_target_min: { type: integer, minimum: 10, maximum: 240, default: 60 }
+        skip_allowance: { type: integer, minimum: 0, default: 2, description: "≤ 7 a week, ≤ 31 a month, ≤ 365 a roadmap; 0 under rule c" }
         skip_period: { enum: [week, month, roadmap], default: month }
         streak_rule: { enum: [a_allowance_holds, b_every_miss_resets, c_no_allowance], default: a_allowance_holds }
         streak_rule_sentence: { type: string, readOnly: true }
-        quiz_floor: { type: boolean }
-        learning_factor: { type: number, default: 1.5 }
+        quiz_floor: { type: boolean, description: "default: on for technical, off for other (GN-1)" }
+        learning_factor: { type: number, minimum: 1, maximum: 3, default: 1.5 }
         assume_skips_used: { type: boolean, default: true }
-        effective_from: { type: string, format: date, readOnly: true }
+        effective_from: { type: [string, 'null'], format: date, readOnly: true, description: "null for a draft (accept sets the start)" }
     PolicyOverride:
       description: Any subset of the Policy fields, for a what-if
       type: object

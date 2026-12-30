@@ -135,18 +135,17 @@ Positions are gapless and unique per parent (`uq_station_position`, `uq_mission_
 ### policy (versioned, PP-6)
 | Column | Type | Default |
 |---|---|---|
-| roadmap_id, version, effective_from | | effective_from = tomorrow (local) once the roadmap is active |
+| roadmap_id, version, effective_from | | unique (roadmap_id, version). A draft has one version with `effective_from` NULL (accept sets the start, T064); once live, a change gets `effective_from` = tomorrow (local), and a second change the same day updates that version |
 | working_target_min | int | 30 |
 | free_target_min | int | 60 |
-| working_slot_id, free_slot_id | uuid → slot | from US1 |
-| skip_allowance | int | 2 |
+| skip_allowance | int | 2 (0 under rule c, enforced by a check) |
 | skip_period | enum(week, month, roadmap) | month |
 | streak_rule | enum(a_allowance_holds, b_every_miss_resets, c_no_allowance) | a (PP-7) |
 | quiz_floor | bool | kind = technical |
 | learning_factor | numeric | 1.5 |
 | assume_skips_used | bool | true (R11) |
 
-The policy that applies to a date is the highest version with `effective_from ≤ date`.
+The policy that applies to a date is the highest version with `effective_from ≤ date` (NULL counts as "from the start"). Slots are not in the policy (D23): the plan uses every confirmed slot, each on its own weekdays. Targets are 10–240 min, the factor 1–3.
 
 ### plan / plan_item
 - `plan(roadmap_id, version, policy_id, availability_version, start_date, finish_date, total_minutes, session_count, status enum(draft, accepted, superseded))`

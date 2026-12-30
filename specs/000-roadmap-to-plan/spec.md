@@ -52,7 +52,7 @@ Deep analysis of the content (opening every link, measured lengths) is useful bu
 |---|---|
 | Target on a working day | 30 min |
 | Target on a free day (weekend, holiday, leave, uncommitted) | 60 min |
-| Slot time on a working day / free day | from the confirmed slots (US1) |
+| Slot time on a working day / free day | every confirmed slot (US1), each on its own weekdays; shown here, edited in step 1 (D23) |
 | Skip allowance | 2 per month (number and period are editable: week, month or whole roadmap) |
 | **Streak rule** (PP-7) | (a) skips within the allowance hold the streak, everything else resets it *(preselected)* · (b) every miss resets the streak, and the allowance is a budget only · (c) no allowance, every miss resets the streak |
 | Quiz floor | on for technical, off for other |
@@ -110,7 +110,7 @@ Deep analysis of the content (opening every link, measured lengths) is useful bu
 | FR-002 | The system MUST suggest slots with a configurable gap (default 30 min), use only confirmed slots, and record each one's cue, time and place as an implementation intention. | SC-5, MO-2 | P1 |
 | FR-003 | The system MUST accept a roadmap as text and/or links, the goal, optional details, the kind, and an optional *why* and identity statement. | RM-1, RM-2, GN-1, MO-1 | P1 |
 | FR-004 | The system MUST break pasted text into ordered stations and missions (full + 10-minute versions, a clear finish, a station project), with every duration labelled estimated, all of it editable, and a manual path that needs no AI. | RA-0, RM-5, RM-6, IN-9, PQ-8 | P1 |
-| FR-005 | The system MUST hold a learning plan policy for each roadmap, versioned by effective date: targets per day type, slot times, a skip allowance (count and period), a streak rule (PP-7 a/b/c), the quiz floor and the learning-time factor. | PP-1–7 | P1 |
+| FR-005 | The system MUST hold a learning plan policy for each roadmap, versioned by effective date: targets per day type, slot times (every confirmed slot, D23), a skip allowance (count and period), a streak rule (PP-7 a/b/c), the quiz floor and the learning-time factor. | PP-1–7 | P1 |
 | FR-006 | The system MUST state the chosen streak rule back to the learner in plain words. | PP-7 | P1 |
 | FR-007 | The system MUST calculate the total hours, sessions, weekly load and finish date from the missions, the policy and the slots, update them within 2 s of any change, and offer up to three fixes when the target date is missed. | RA-3, RM-7 | P1 |
 | FR-008 | On acceptance, the system MUST fix a day-by-day mission order for the active roadmap that unit 001 can read. | RA-3 | P1 |
@@ -128,7 +128,7 @@ Deep analysis of the content (opening every link, measured lengths) is useful bu
 - **Roadmap**: goal, optional details, kind, why, identity statement, state (later, draft, active or inactive), AI spend and cap.
 - **Station / Mission**: ordered; full and 10-minute versions, minutes, measured or estimated, optional, state (planned, done-unproven or proven).
 - **Source** (P3): link, title, kind, length, link status, price.
-- **Learning plan policy**: per roadmap, versioned; targets, slot times, skip allowance and period, streak rule, quiz floor, learning-time factor.
+- **Learning plan policy**: per roadmap, versioned; targets, slot times (from the confirmed slots, D23), skip allowance and period, streak rule, quiz floor, learning-time factor.
 - **Plan**: the day-by-day mission order and the finish date.
 - **Instructor**: per roadmap; name, tone, teaching notes.
 - **AI spend record**: per roadmap; step, cost, time.

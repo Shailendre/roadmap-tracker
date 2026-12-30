@@ -77,11 +77,11 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 - [x] T054 [P] [US3] Eval set: AIENG1000x, a docs-only list, an "other" list; rule checks (100%) plus a rubric score ≥ 4/5; run manually or nightly (`backend/tests/evals/test_breakdown_eval.py`) — R13
 
 ## Phase 6: US4 (P1), learning plan policy · PP-1 to PP-7
-- [ ] T055 [P] [US4] 🧪 Policy tests: defaults 30/60, 2 per month, rule a, quiz floor on for technical (US4-1); rule c forces allowance 0; slot IDs must be confirmed slots; a version saved on an active roadmap applies from tomorrow, and past dates resolve to the old version (US4-3) (`backend/tests/unit/domain/test_policy.py`) — PP-1 to PP-7, FR-005
-- [ ] T056 [P] [US4] 🧪 Streak-rule sentence for a, b and c with different allowances and periods; each sentence passes the tone check (US4-2, SC-007) (`backend/tests/unit/domain/test_streak_sentence.py`) — PP-7, FR-006
-- [ ] T057 [US4] Implement `domain/policy.py` (resolver, validation, sentence) + model and migration `0004_policy.py` — FR-005, FR-006
-- [ ] T058 [US4] Routes `GET/PUT /roadmaps/{id}/policy` (`backend/app/api/policy.py`) — FR-005
-- [ ] T059 [US4] UI, wizard step 4: each setting reviewed and confirmed; streak rule a/b/c with a live sentence; skip count and period (week, month, roadmap) (`frontend/src/routes/setup/Policy.tsx`) — PP-2 to PP-7
+- [x] T055 [P] [US4] 🧪 Policy tests: defaults 30/60, 2 per month, rule a, quiz floor on for technical (US4-1); rule c forces allowance 0; the plan uses every confirmed slot (D23: no slot IDs in the policy); a version saved on an active roadmap applies from tomorrow, and past dates resolve to the old version (US4-3) (`backend/tests/unit/domain/test_policy.py`) — PP-1 to PP-7, FR-005
+- [x] T056 [P] [US4] 🧪 Streak-rule sentence for a, b and c with different allowances and periods; each sentence passes the tone check (US4-2, SC-007) (`backend/tests/unit/domain/test_streak_sentence.py`) — PP-7, FR-006
+- [x] T057 [US4] Implement `domain/policy.py` (resolver, validation, sentence) + model and migration `0004_policy.py` — FR-005, FR-006
+- [x] T058 [US4] Routes `GET/PUT /roadmaps/{id}/policy` (`backend/app/api/policy.py`) — FR-005
+- [x] T059 [US4] UI, wizard step 4: each setting reviewed and confirmed; streak rule a/b/c with a live sentence; skip count and period (week, month, roadmap) (`frontend/src/routes/setup/Policy.tsx`) — PP-2 to PP-7
 
 ## Phase 7: US5 (P1), rough but honest finish date · RA-3, RM-7
 - [ ] T060 [P] [US5] 🧪 Estimator example tests: totals, sessions, weekly load, finish date for a known week; factor 1.5 applied and editable (US5-1, US5-5); missions spanning days; two missions per day when ≥ 10 min remains; `assume_skips_used` removes the last N agreed days of each period (`backend/tests/unit/domain/test_estimator.py`) — RA-3, RM-7, R11

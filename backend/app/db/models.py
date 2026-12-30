@@ -1,6 +1,6 @@
 """ORM models (data-model.md). Each phase adds its tables with its own migration:
 0000 learner, ai_job, ai_spend, event · 0001 availability, slots, holidays · 0002 roadmap ·
-0003 station, mission."""
+0003 station, mission · 0004 policy."""
 
 import uuid
 from datetime import date, datetime, time
@@ -256,6 +256,37 @@ class Mission(_Row, Base):
     )
     done_at: Mapped[datetime | None]
     proven_at: Mapped[datetime | None]
+
+
+class PolicyRow(_Row, Base):
+    """One version of a roadmap's learning plan policy (FR-005, PP-6). A draft has one
+    version with no start; a live roadmap gains a version per change, starting tomorrow.
+    Never edited once its start has passed. Slots are not here (D23)."""
+
+    __tablename__ = "policy"
+    __table_args__ = (
+        UniqueConstraint("roadmap_id", "version", name="uq_policy_roadmap_id_version"),
+        CheckConstraint("working_target_min BETWEEN 10 AND 240", name="working_target_min"),
+        CheckConstraint("free_target_min BETWEEN 10 AND 240", name="free_target_min"),
+        CheckConstraint("skip_allowance >= 0", name="skip_allowance"),
+        CheckConstraint(
+            "streak_rule <> 'c_no_allowance' OR skip_allowance = 0", name="rule_c_no_allowance"
+        ),
+        CheckConstraint("learning_factor BETWEEN 1 AND 3", name="learning_factor"),
+    )
+    roadmap_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("roadmap.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    effective_from: Mapped[date | None]
+    working_target_min: Mapped[int]
+    free_target_min: Mapped[int]
+    skip_allowance: Mapped[int]
+    skip_period: Mapped[str] = mapped_column(Enum("week", "month", "roadmap", name="skip_period"))
+    streak_rule: Mapped[str] = mapped_column(
+        Enum("a_allowance_holds", "b_every_miss_resets", "c_no_allowance", name="streak_rule")
+    )
+    quiz_floor: Mapped[bool]
+    learning_factor: Mapped[Decimal] = mapped_column(Numeric(3, 2))
+    assume_skips_used: Mapped[bool]
 
 
 class AiJob(_Row, Base):

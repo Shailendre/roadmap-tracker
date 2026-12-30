@@ -71,6 +71,8 @@ Check that it works:
 3. **Your roadmap** (`/setup/roadmap`): paste a roadmap, set the goal, the kind, your why and "I'm becoming…".
 4. **Missions** (after saving the roadmap): "Break it down with AI" or "Enter it by hand". With `LLM_ADAPTER=null` the AI button switches you to entry by hand. Edit, split, merge, reorder or mark missions optional, then save.
 
+5. **Plan rules** ("Next: your plan rules" after saving missions): daily targets, your confirmed slots (read-only), skips, the streak rule with its sentence, the quiz floor and the learning-time factor. Tick "Looks right" on each, then save.
+
 To see the AI path without an API key, run the backend with the recorded breakdown:
 `LLM_ADAPTER=fixture LLM_FIXTURES_DIR=$PWD/tests/fixtures/llm/aieng uv run uvicorn app.main:app --reload` (from `backend/`). It always returns the same sample breakdown.
 

@@ -109,6 +109,10 @@ Decision: at setup the learner picks the streak rule in the plan policy (PP-7): 
 Decision: the setup week is tentative. The learner updates the app's calendar from the Telegram bot, with buttons or plain words: today's session, one-off busy or free time, holidays and trips, and the regular week from a date onwards. Changes beyond today are previewed and confirmed (D4). There is one calendar shared by Telegram and the web app.
 Consequences: addendum D (TG-1–TG-7); unit 002 extended; spec 000 US1 reworded; `schedule_override` table in unit 002.
 
+## D23 · The plan uses every confirmed slot ✅ DECIDED 2026-12-30
+Decision: the plan policy no longer picks one slot per day type. Each weekday uses its own confirmed slot (so a late Wednesday keeps its 9:30 pm slot, and a rotating shift keeps each week's times). The policy shows the confirmed slots read-only and links to edit them.
+Consequences: `policy.working_slot_id` and `free_slot_id` removed from data-model.md and the contract; T055's "slot IDs must be confirmed" becomes "the plan uses only confirmed slots" (checked by the estimator in T060).
+
 ## Smaller questions (defaults apply unless you change them)
 | # | Question | Default |
 |---|---|---|

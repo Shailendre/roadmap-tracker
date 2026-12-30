@@ -668,7 +668,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Current policy version */
+        /** Current policy version; version 0 = the kind's defaults, nothing saved yet */
         get: {
             parameters: {
                 query?: never;
@@ -689,9 +689,16 @@ export interface paths {
                         "application/json": components["schemas"]["Policy"];
                     };
                 };
+                /** @description not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
-        /** Save a policy (new version effective tomorrow if active) */
+        /** Save a policy. Fields left out keep their value; rule c stores 0 skips. A draft keeps one version with no start; a live roadmap's change applies from tomorrow (a second change the same day updates that version) (PP-6). */
         put: {
             parameters: {
                 query?: never;
@@ -709,6 +716,29 @@ export interface paths {
             responses: {
                 /** @description ok */
                 200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Policy"];
+                    };
+                };
+                /** @description not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description archived roadmap */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description problem with errors = ["working-day target must be between 10 and 240 minutes", …] */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -1505,16 +1535,18 @@ export interface components {
                 missions: components["schemas"]["Mission"][];
             }[];
         };
+        /** @description The learner's rules for a roadmap (FR-005). Slots are not part of it: the plan uses every confirmed slot (D23). */
         Policy: {
+            /** @description 0 = defaults, not saved yet */
+            readonly version?: number;
             /** @default 30 */
             working_target_min: number;
             /** @default 60 */
             free_target_min: number;
-            /** Format: uuid */
-            working_slot_id?: string;
-            /** Format: uuid */
-            free_slot_id?: string;
-            /** @default 2 */
+            /**
+             * @description ≤ 7 a week, ≤ 31 a month, ≤ 365 a roadmap; 0 under rule c
+             * @default 2
+             */
             skip_allowance: number;
             /**
              * @default month
@@ -1527,13 +1559,17 @@ export interface components {
              */
             streak_rule: "a_allowance_holds" | "b_every_miss_resets" | "c_no_allowance";
             readonly streak_rule_sentence?: string;
+            /** @description default: on for technical, off for other (GN-1) */
             quiz_floor?: boolean;
             /** @default 1.5 */
             learning_factor: number;
             /** @default true */
             assume_skips_used: boolean;
-            /** Format: date */
-            readonly effective_from?: string;
+            /**
+             * Format: date
+             * @description null for a draft (accept sets the start)
+             */
+            readonly effective_from?: string | null;
         };
         /** @description Any subset of the Policy fields, for a what-if */
         PolicyOverride: Record<string, never>;

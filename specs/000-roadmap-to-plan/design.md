@@ -169,7 +169,7 @@ flowchart TD
     F -- no --> H["Step 3b · Enter by hand<br/>stations, missions, minutes"]
     G --> I["Edit structure<br/>(rename, split, merge, reorder, optional)"]
     H --> I
-    I --> J["Step 4 · Plan policy<br/>targets · slot per day type · skips ·<br/>streak rule a/b/c · quiz floor"]
+    I --> J["Step 4 · Plan policy<br/>targets · confirmed slots shown (D23) · skips ·<br/>streak rule a/b/c · quiz floor"]
     J --> K["Step 5 · Estimate<br/>finish date · weekly load · fixes"]
     K --> L{"Happy with it?"}
     L -- "tweak policy or structure" --> J

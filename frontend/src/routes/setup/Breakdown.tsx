@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
 import type { components } from '../../api/schema'
 import { StructureEditor } from '../../components/MissionEditor'
@@ -210,6 +211,9 @@ function StructureForm({ roadmapId, version, initial, canRedoWithAi, onRedo, jus
         <button type="button" className="primary" disabled={saving} onClick={save}>Save missions</button>
         {canRedoWithAi && <button type="button" className="link" onClick={redo}>Redo with AI</button>}
       </div>
+      {(canRedoWithAi || justSaved) && (
+        <Link to={`/setup/policy/${roadmapId}`} className="secondary">Next: your plan rules</Link>
+      )}
     </>
   )
 }
