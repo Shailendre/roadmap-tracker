@@ -17,7 +17,10 @@ type Problem = { title?: string; detail?: string }
 
 /** Typed client for the backend, generated from contracts/openapi.yaml (`npm run gen:api`). */
 export function createApi(deps: ApiDeps) {
-  const client = createClient<paths>({ baseUrl: deps.baseUrl ?? '/api', fetch: deps.fetch })
+  const client = createClient<paths>({
+    baseUrl: deps.baseUrl ?? `${window.location.origin}/api`,
+    fetch: deps.fetch,
+  })
   const middleware: Middleware = {
     onRequest({ request }) {
       const token = deps.getToken()

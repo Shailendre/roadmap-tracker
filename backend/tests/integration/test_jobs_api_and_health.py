@@ -12,38 +12,12 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from app.adapters.clock import SystemClock
-from app.ai.null_adapter import NullLLM
-from app.auth import TokenVerifier
-from app.container import Container
 from app.db.repo import LearnerRepo
-from app.db.session import make_engine, make_sessionmaker
-from app.jobs.handlers import build_handlers
 from app.jobs.queue import JobQueue
-from app.jobs.worker import Worker
-from app.main import create_app
+from tests.support.app import api_client, auth_headers
 from tests.support.openapi import assert_conforms
-from tests.support.tokens import ALLOWED, ISSUER, StaticKeys, TokenFactory
 
-tokens = TokenFactory()
 ME = uuid.uuid4()
-
-
-def make_container(db_url: str) -> Container:
-    """Built inside the app's own event loop (asyncpg connections are loop-bound)."""
-    engine = make_engine(db_url, pool_size=2)
-    sm = make_sessionmaker(engine)
-    queue = JobQueue(sm, SystemClock())
-    return Container(
-        engine=engine,
-        sessionmaker=sm,
-        verifier=TokenVerifier(
-            keys=StaticKeys(tokens.public_key), issuer=ISSUER, allowed_email=ALLOWED
-        ),
-        llm=NullLLM(),
-        queue=queue,
-        worker=Worker(queue, build_handlers(NullLLM()), worker_id="test", poll_s=0.05),
-        clock=SystemClock(),
-    )
 
 
 @pytest.fixture
@@ -54,12 +28,12 @@ def queue(sessionmaker: async_sessionmaker) -> JobQueue:  # type: ignore[type-ar
 
 @pytest.fixture
 def client(migrated_db: str, engine: AsyncEngine) -> Iterator[TestClient]:
-    with TestClient(create_app(container_factory=lambda: make_container(migrated_db))) as c:
+    with api_client(migrated_db) as c:
         yield c
 
 
 def auth(sub: uuid.UUID = ME) -> dict[str, str]:
-    return {"Authorization": f"Bearer {tokens.mint(sub=str(sub))}"}
+    return auth_headers(str(sub))
 
 
 @pytest.fixture

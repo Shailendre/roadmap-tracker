@@ -11,11 +11,11 @@ security: [{ bearer: [] }]
 paths:
   /me:
     get: { summary: "Learner profile", responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Learner' } } } } } }
-    put: { summary: "Update profile (tz, type, quiet time, gap)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Learner' } } } }, responses: { '200': { description: ok } } }
+    put: { summary: "Update profile (tz, type, quiet time, gap); omitted fields are unchanged", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Learner' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Learner' } } } } } }
 
   /availability:
     get: { summary: "Current weekly availability", responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Availability' } } } } } }
-    put: { summary: "Save a new availability version (SC-2, SC-4)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Availability' } } } }, responses: { '200': { description: new version } } }
+    put: { summary: "Save a new availability version (SC-2, SC-4)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Availability' } } } }, responses: { '200': { description: new version, content: { application/json: { schema: { $ref: '#/components/schemas/Availability' } } } } } }
 
   /availability/suggest-slots:
     post:
@@ -23,14 +23,14 @@ paths:
       responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Slot' } } } } } }
 
   /slots:
-    get: { summary: "List slots", responses: { '200': { description: ok } } }
-    post: { summary: "Create or confirm a slot (with cue and place, MO-2)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Slot' } } } }, responses: { '201': { description: created } } }
+    get: { summary: "List slots that are not retired", responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Slot' } } } } } } }
+    post: { summary: "Create or confirm a slot (with cue and place, MO-2)", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Slot' } } } }, responses: { '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/Slot' } } } } } }
   /slots/{id}:
-    patch: { summary: "Edit / confirm / retire", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok } } }
+    patch: { summary: "Edit / confirm / retire", parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Slot' } } } }, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Slot' } } } } } }
 
   /holidays:
-    get: { summary: "List", responses: { '200': { description: ok } } }
-    post: { summary: "Mark a date as holiday or leave (LJ-2)", responses: { '201': { description: created } } }
+    get: { summary: "List", responses: { '200': { description: ok, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Holiday' } } } } } } }
+    post: { summary: "Mark a date as holiday or leave (LJ-2); marking it again changes the kind", requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Holiday' } } } }, responses: { '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/Holiday' } } } } } }
 
   /roadmaps:
     get: { summary: "List roadmaps (active first)", responses: { '200': { description: ok } } }
@@ -123,13 +123,15 @@ components:
       type: object
       properties:
         tz: { type: string, example: Asia/Kolkata }
-        learner_type: { enum: [professional, student, both] }
+        learner_type: { enum: [professional, student, both, null], description: "null until chosen (SC-1)" }
         wake_local: { type: string, example: '07:00' }
         quiet_start_local: { type: string, example: '22:30' }
         after_work_gap_min: { type: integer, default: 30 }
     Availability:
       type: object
       properties:
+        version: { type: integer, readOnly: true, description: "0 = nothing saved yet" }
+        effective_from: { type: [string, 'null'], format: date, readOnly: true }
         pattern_weeks: { type: integer, minimum: 1, maximum: 4 }
         pattern_anchor: { type: string, format: date }
         work_blocks:
@@ -159,15 +161,23 @@ components:
     Slot:
       type: object
       properties:
-        id: { type: string, format: uuid }
+        id: { type: [string, 'null'], format: uuid, description: "null for a suggestion not yet kept" }
         weekdays: { type: array, items: { type: integer } }
         day_type: { enum: [working, free] }
+        week_index: { type: [integer, 'null'], description: "shift-pattern week; null = every week" }
         start_local: { type: string, example: '20:00' }
         length_min: { type: integer }
         cue: { type: [string, 'null'], example: After dinner }
         place: { type: [string, 'null'], example: at my desk }
         state: { enum: [suggested, confirmed, retired] }
         intention: { type: string, readOnly: true, example: 'After dinner, at 8:00 pm, I will study at my desk' }
+        short: { type: boolean, readOnly: true, description: "suggestion only: no free window fits the day's target" }
+    Holiday:
+      type: object
+      required: [date, kind]
+      properties:
+        date: { type: string, format: date }
+        kind: { enum: [holiday, leave] }
     RoadmapCreate:
       type: object
       required: [goal, raw_input, kind]

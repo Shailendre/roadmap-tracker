@@ -85,6 +85,8 @@ erDiagram
 | cue | text null | "After dinner" |
 | place | text null | "at my desk" |
 | state | enum(suggested, confirmed, retired) | only `confirmed` slots are used (SC-5) |
+| day_type | enum(working, free) | which days it serves; the policy picks one slot per day type |
+| week_index | int null | shift-pattern week; null = every week (like `commitment`) |
 
 ### holiday
 `learner_id, date, kind enum(holiday, leave)`, unique `(learner_id, date)`. This makes the date a **free day** (LJ-2).

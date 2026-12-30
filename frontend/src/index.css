@@ -22,3 +22,27 @@
 body {
   margin: 0;
 }
+
+:root {
+  --accent: #3b5bdb;
+  --danger: #c92a2a;
+  --warn: #8a5a00;
+  --border: var(--line);
+  --card: #f7f7f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #7b93ff;
+    --danger: #ff6b6b;
+    --warn: #f2c14e;
+    --card: #1c1c1e;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

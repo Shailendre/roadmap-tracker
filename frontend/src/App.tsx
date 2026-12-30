@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useMemo } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { ApiProvider } from './api/ApiProvider'
 import { AuthProvider } from './auth/AuthProvider'
+import { MeGate } from './auth/MeGate'
 import { RequireAuth } from './auth/RequireAuth'
 import { supabaseAuth } from './auth/supabaseAuth'
 import type { AuthClient } from './auth/types'
@@ -10,13 +11,28 @@ import { readConfig } from './config'
 import { AppShell } from './layout/AppShell'
 import { Placeholder } from './routes/Placeholder'
 import { Settings } from './routes/Settings'
+import { Slots } from './routes/setup/Slots'
+import { Week } from './routes/setup/Week'
+import { Today } from './routes/Today'
 import { ToastProvider } from './ui/Toaster'
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
-})
+const newQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } })
 
-export default function App({ authClient }: { authClient?: AuthClient }) {
+function SetupWeek() {
+  const navigate = useNavigate()
+  return <Week onDone={() => navigate('/setup/slots')} />
+}
+
+export default function App({
+  authClient,
+  fetch,
+}: {
+  authClient?: AuthClient
+  /** Tests only: stand-in for the network. */
+  fetch?: (req: Request) => Promise<Response>
+}) {
+  const [queryClient] = useState(newQueryClient)
   const config = readConfig()
   const url = config?.supabaseUrl
   const key = config?.supabaseAnonKey
@@ -36,18 +52,22 @@ export default function App({ authClient }: { authClient?: AuthClient }) {
     <ToastProvider>
       <AuthProvider client={auth}>
         <RequireAuth>
-          <ApiProvider>
+          <ApiProvider fetch={fetch}>
             <QueryClientProvider client={queryClient}>
-              <BrowserRouter>
-                <AppShell>
-                  <Routes>
-                    <Route path="/" element={<Placeholder title="Today" />} />
-                    <Route path="/journal" element={<Placeholder title="Journal" />} />
-                    <Route path="/roadmaps" element={<Placeholder title="Roadmaps" />} />
-                    <Route path="/settings" element={<Settings />} />
-                  </Routes>
-                </AppShell>
-              </BrowserRouter>
+              <MeGate>
+                <BrowserRouter>
+                  <AppShell>
+                    <Routes>
+                      <Route path="/" element={<Today />} />
+                      <Route path="/setup" element={<SetupWeek />} />
+                      <Route path="/setup/slots" element={<Slots />} />
+                      <Route path="/journal" element={<Placeholder title="Journal" />} />
+                      <Route path="/roadmaps" element={<Placeholder title="Roadmaps" />} />
+                      <Route path="/settings" element={<Settings />} />
+                    </Routes>
+                  </AppShell>
+                </BrowserRouter>
+              </MeGate>
             </QueryClientProvider>
           </ApiProvider>
         </RequireAuth>

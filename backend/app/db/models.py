@@ -3,12 +3,23 @@ Later units add columns and tables with their own migrations (data-model.md).
 `roadmap_id` columns get their foreign key when the roadmap table arrives (0002)."""
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Enum, ForeignKey, Index, Numeric, Text, func
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import (
+    CheckConstraint,
+    Enum,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -37,6 +48,100 @@ class _Row:
 class Learner(_Row, Base):
     __tablename__ = "learner"
     auth_user_id: Mapped[uuid.UUID] = mapped_column(unique=True)  # Supabase Auth `sub`; no email
+    # Profile (T033, SC-1, G1, Q3). Times are local wall times read with `tz`.
+    tz: Mapped[str] = mapped_column(Text, server_default="UTC")
+    learner_type: Mapped[str | None] = mapped_column(
+        Enum("professional", "student", "both", name="learner_type")
+    )
+    wake_time: Mapped[time] = mapped_column(server_default=text("'07:00'"))
+    quiet_start: Mapped[time] = mapped_column(server_default=text("'22:30'"))
+    after_work_gap_min: Mapped[int] = mapped_column(server_default="30")
+
+
+class Availability(_Row, Base):
+    """One version of the learner's week (IN-4: shared by all roadmaps). Never edited:
+    each save is a new version, so past plans keep the week they were made with."""
+
+    __tablename__ = "availability"
+    __table_args__ = (
+        UniqueConstraint("learner_id", "version", name="uq_availability_learner_id_version"),
+        CheckConstraint("pattern_weeks BETWEEN 1 AND 4", name="pattern_weeks"),
+    )
+    learner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("learner.id", ondelete="CASCADE"))
+    version: Mapped[int]
+    effective_from: Mapped[date]
+    pattern_weeks: Mapped[int] = mapped_column(server_default="1")
+    pattern_anchor: Mapped[date]
+
+
+class WorkBlockRow(_Row, Base):
+    __tablename__ = "work_block"
+    __table_args__ = (
+        CheckConstraint("week_index BETWEEN 0 AND 3", name="week_index"),
+        CheckConstraint("weekday BETWEEN 0 AND 6", name="weekday"),
+        CheckConstraint("commute_before_min >= 0 AND commute_after_min >= 0", name="commute"),
+    )
+    availability_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("availability.id", ondelete="CASCADE"), index=True
+    )
+    week_index: Mapped[int] = mapped_column(server_default="0")
+    weekday: Mapped[int]
+    start_local: Mapped[time]
+    end_local: Mapped[time]
+    commute_before_min: Mapped[int] = mapped_column(server_default="0")
+    commute_after_min: Mapped[int] = mapped_column(server_default="0")
+    late_until: Mapped[time | None]
+
+
+class CommitmentRow(_Row, Base):
+    __tablename__ = "commitment"
+    __table_args__ = (
+        CheckConstraint("week_index IS NULL OR week_index BETWEEN 0 AND 3", name="week_index"),
+        CheckConstraint("weekday BETWEEN 0 AND 6", name="weekday"),
+    )
+    availability_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("availability.id", ondelete="CASCADE"), index=True
+    )
+    week_index: Mapped[int | None]
+    weekday: Mapped[int]
+    start_local: Mapped[time]
+    end_local: Mapped[time]
+    label: Mapped[str | None] = mapped_column(Text)  # optional, never required (PQ-1)
+
+
+class Slot(_Row, Base):
+    """A study slot as an implementation intention (MO-2). Only `confirmed` slots are
+    used by the plan (SC-5)."""
+
+    __tablename__ = "slot"
+    __table_args__ = (
+        CheckConstraint("week_index IS NULL OR week_index BETWEEN 0 AND 3", name="week_index"),
+        CheckConstraint("length_min BETWEEN 10 AND 240", name="length_min"),
+        CheckConstraint("cardinality(weekdays) BETWEEN 1 AND 7", name="weekdays"),
+    )
+    learner_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("learner.id", ondelete="CASCADE"), index=True
+    )
+    day_type: Mapped[str] = mapped_column(Enum("working", "free", name="day_type"))
+    weekdays: Mapped[list[int]] = mapped_column(ARRAY(Integer))
+    week_index: Mapped[int | None]  # None = every week of the shift pattern
+    start_local: Mapped[time]
+    length_min: Mapped[int]
+    cue: Mapped[str | None] = mapped_column(Text)
+    place: Mapped[str | None] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(
+        Enum("suggested", "confirmed", "retired", name="slot_state"), server_default="suggested"
+    )
+
+
+class Holiday(_Row, Base):
+    """A holiday or leave makes the date a free day (LJ-2)."""
+
+    __tablename__ = "holiday"
+    __table_args__ = (UniqueConstraint("learner_id", "date", name="uq_holiday_learner_id_date"),)
+    learner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("learner.id", ondelete="CASCADE"))
+    date: Mapped[date]
+    kind: Mapped[str] = mapped_column(Enum("holiday", "leave", name="holiday_kind"))
 
 
 class AiJob(_Row, Base):

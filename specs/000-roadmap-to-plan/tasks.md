@@ -45,16 +45,16 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 ---
 
 ## Phase 3: US1 (P1), my week once, slots as plans · SC-1, SC-2, SC-4, SC-5, IN-4, MO-2, PQ-1
-- [ ] T029 [P] [US1] 🧪 day_types tests: office day → working; non-office → free; holiday or leave → free; shift pattern week index from the anchor (US1-2, US1-3) (`backend/tests/unit/domain/test_day_types.py`) — SC-2, FR-001
-- [ ] T030 [P] [US1] 🧪 slot_suggester example tests. **Test 1, word for word:** "Office hours are 9:30 am to 6:30 pm with a one-hour commute. The app suggests no slot before 7:30 pm…" → first working slot 20:00 with the 30-min gap (US1-4); late day pushes the slot later; free-day slot after wake + 2 h (`backend/tests/unit/domain/test_slot_suggester.py`) — SC-5, FR-002
-- [ ] T031 [P] [US1] 🧪 slot_suggester Hypothesis properties: no suggestion overlaps busy, commute, commitment or sleep; it starts ≥ home + gap; it's DST-safe across zones (`backend/tests/property/test_slot_properties.py`) — constitution VI, SC-002
-- [ ] T032 [US1] Implement `domain/day_types.py` and `domain/slot_suggester.py` (design §4.3, §5.1) — FR-001, FR-002
-- [ ] T033 [US1] Models + migration: learner fields, availability (versioned), work_block, commitment (optional label), slot, holiday (`backend/app/db/models.py`, `backend/migrations/versions/0001_availability.py`) — FR-001, PQ-1
-- [ ] T034 [P] [US1] 🧪 API tests: `PUT /availability` creates a new version (US1-2); a commitment without a label is accepted (US1-6); `GET/PUT /me` stores learner type, and professional vs student changes the questions shown (US1-1); `POST /availability/suggest-slots` (`backend/tests/api/test_availability.py`) — SC-1, SC-4, PQ-1
-- [ ] T035 [P] [US1] 🧪 API tests: confirming a slot stores cue and place and returns the intention sentence; unconfirmed slots are never used (US1-5) (`backend/tests/api/test_slots.py`) — SC-5, MO-2
-- [ ] T036 [US1] AvailabilityService + routers `/me`, `/availability`, `/availability/suggest-slots`, `/slots`, `/holidays` (`backend/app/services/availability.py`, `backend/app/api/{me,availability,slots,holidays}.py`) — FR-001, FR-002
-- [ ] T037 [US1] UI, wizard step 1: learner type, office days and hours, commute, late days, shift pattern (≤ 4 weeks), commitments with an optional label (`frontend/src/routes/setup/Week.tsx`) — SC-1, SC-2, SC-4, PQ-1
-- [ ] T038 [US1] UI: suggested slots → confirm, move or remove, plus "After ⟨cue⟩, at ⟨time⟩, I will study at ⟨place⟩" (`frontend/src/routes/setup/Slots.tsx`) — SC-5, MO-2
+- [x] T029 [P] [US1] 🧪 day_types tests: office day → working; non-office → free; holiday or leave → free; shift pattern week index from the anchor (US1-2, US1-3) (`backend/tests/unit/domain/test_day_types.py`) — SC-2, FR-001
+- [x] T030 [P] [US1] 🧪 slot_suggester example tests. **Test 1, word for word:** "Office hours are 9:30 am to 6:30 pm with a one-hour commute. The app suggests no slot before 7:30 pm…" → first working slot 20:00 with the 30-min gap (US1-4); late day pushes the slot later; free-day slot after wake + 2 h (`backend/tests/unit/domain/test_slot_suggester.py`) — SC-5, FR-002
+- [x] T031 [P] [US1] 🧪 slot_suggester Hypothesis properties: no suggestion overlaps busy, commute, commitment or sleep; it starts ≥ home + gap; it's DST-safe across zones (`backend/tests/property/test_slot_properties.py`) — constitution VI, SC-002
+- [x] T032 [US1] Implement `domain/day_types.py` and `domain/slot_suggester.py` (design §4.3, §5.1) — FR-001, FR-002
+- [x] T033 [US1] Models + migration: learner fields, availability (versioned), work_block, commitment (optional label), slot, holiday (`backend/app/db/models.py`, `backend/migrations/versions/0001_availability.py`) — FR-001, PQ-1
+- [x] T034 [P] [US1] 🧪 API tests: `PUT /availability` creates a new version (US1-2); a commitment without a label is accepted (US1-6); `GET/PUT /me` stores learner type, and professional vs student changes the questions shown (US1-1); `POST /availability/suggest-slots` (`backend/tests/api/test_availability.py`) — SC-1, SC-4, PQ-1
+- [x] T035 [P] [US1] 🧪 API tests: confirming a slot stores cue and place and returns the intention sentence; unconfirmed slots are never used (US1-5) (`backend/tests/api/test_slots.py`) — SC-5, MO-2
+- [x] T036 [US1] AvailabilityService + routers `/me`, `/availability`, `/availability/suggest-slots`, `/slots`, `/holidays` (`backend/app/services/availability.py`, `backend/app/api/{me,availability,slots,holidays}.py`) — FR-001, FR-002
+- [x] T037 [US1] UI, wizard step 1: learner type, office days and hours, commute, late days, shift pattern (≤ 4 weeks), commitments with an optional label (`frontend/src/routes/setup/Week.tsx`) — SC-1, SC-2, SC-4, PQ-1
+- [x] T038 [US1] UI: suggested slots → confirm, move or remove, plus "After ⟨cue⟩, at ⟨time⟩, I will study at ⟨place⟩" (`frontend/src/routes/setup/Slots.tsx`) — SC-5, MO-2
 
 ## Phase 4: US2 (P1), roadmap, goal, why · RM-1, RM-2, GN-1, MO-1
 - [ ] T039 [P] [US2] 🧪 API tests: create needs goal + raw_input + kind (US2-1); free text with links is accepted up to 50k characters (US2-2); kind sets the quiz-floor default (US2-3); why and identity are optional, editable, and stored exactly as given (US2-4) (`backend/tests/api/test_roadmaps_create.py`) — RM-1, RM-2, GN-1, MO-1

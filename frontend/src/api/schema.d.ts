@@ -32,7 +32,7 @@ export interface paths {
                 };
             };
         };
-        /** Update profile (tz, type, quiet time, gap) */
+        /** Update profile (tz, type, quiet time, gap); omitted fields are unchanged */
         put: {
             parameters: {
                 query?: never;
@@ -51,7 +51,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Learner"];
+                    };
                 };
             };
         };
@@ -109,7 +111,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Availability"];
+                    };
                 };
             };
         };
@@ -163,7 +167,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List slots */
+        /** List slots that are not retired */
         get: {
             parameters: {
                 query?: never;
@@ -178,7 +182,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Slot"][];
+                    };
                 };
             };
         };
@@ -202,7 +208,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Slot"];
+                    };
                 };
             };
         };
@@ -235,14 +243,20 @@ export interface paths {
                 };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Slot"];
+                };
+            };
             responses: {
                 /** @description ok */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Slot"];
+                    };
                 };
             };
         };
@@ -270,12 +284,14 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Holiday"][];
+                    };
                 };
             };
         };
         put?: never;
-        /** Mark a date as holiday or leave (LJ-2) */
+        /** Mark a date as holiday or leave (LJ-2); marking it again changes the kind */
         post: {
             parameters: {
                 query?: never;
@@ -283,14 +299,20 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["Holiday"];
+                };
+            };
             responses: {
                 /** @description created */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["Holiday"];
+                    };
                 };
             };
         };
@@ -1268,8 +1290,11 @@ export interface components {
         Learner: {
             /** @example Asia/Kolkata */
             tz?: string;
-            /** @enum {unknown} */
-            learner_type?: "professional" | "student" | "both";
+            /**
+             * @description null until chosen (SC-1)
+             * @enum {unknown}
+             */
+            learner_type?: "professional" | "student" | "both" | null;
             /** @example 07:00 */
             wake_local?: string;
             /** @example 22:30 */
@@ -1278,6 +1303,10 @@ export interface components {
             after_work_gap_min: number;
         };
         Availability: {
+            /** @description 0 = nothing saved yet */
+            readonly version?: number;
+            /** Format: date */
+            readonly effective_from?: string | null;
             pattern_weeks?: number;
             /** Format: date */
             pattern_anchor?: string;
@@ -1300,11 +1329,16 @@ export interface components {
             }[];
         };
         Slot: {
-            /** Format: uuid */
-            id?: string;
+            /**
+             * Format: uuid
+             * @description null for a suggestion not yet kept
+             */
+            id?: string | null;
             weekdays?: number[];
             /** @enum {unknown} */
             day_type?: "working" | "free";
+            /** @description shift-pattern week; null = every week */
+            week_index?: number | null;
             /** @example 20:00 */
             start_local?: string;
             length_min?: number;
@@ -1316,6 +1350,14 @@ export interface components {
             state?: "suggested" | "confirmed" | "retired";
             /** @example After dinner, at 8:00 pm, I will study at my desk */
             readonly intention?: string;
+            /** @description suggestion only: no free window fits the day's target */
+            readonly short?: boolean;
+        };
+        Holiday: {
+            /** Format: date */
+            date: string;
+            /** @enum {unknown} */
+            kind: "holiday" | "leave";
         };
         RoadmapCreate: {
             title?: string;

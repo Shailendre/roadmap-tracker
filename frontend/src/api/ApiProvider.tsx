@@ -3,9 +3,15 @@ import { useAuth } from '../auth/AuthProvider'
 import { useToast } from '../ui/Toaster'
 import { createApi, type Api } from './client'
 
-const ApiContext = createContext<Api | null>(null)
+export const ApiContext = createContext<Api | null>(null)
 
-export function ApiProvider({ children }: { children: ReactNode }) {
+export function ApiProvider({
+  children,
+  fetch,
+}: {
+  children: ReactNode
+  fetch?: (req: Request) => Promise<Response>
+}) {
   const { getToken, signOut } = useAuth()
   const toast = useToast()
   const api = useMemo(
@@ -18,8 +24,9 @@ export function ApiProvider({ children }: { children: ReactNode }) {
           void signOut()
         },
         onError: (message) => toast.error(message),
+        fetch,
       }),
-    [getToken, signOut, toast],
+    [getToken, signOut, toast, fetch],
   )
   return <ApiContext.Provider value={api}>{children}</ApiContext.Provider>
 }

@@ -1,0 +1,138 @@
+.setup {
+  display: grid;
+  gap: 1rem;
+}
+.setup h1 {
+  margin: 0.25rem 0 0;
+}
+.setup h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.setup__hint {
+  color: var(--muted);
+  margin: 0;
+}
+.setup__group,
+.card {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  background: var(--card);
+}
+.setup__group legend {
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.field input,
+.field select {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: inherit;
+}
+.radio {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+.days {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.days legend {
+  width: 100%;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.chip.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.primary,
+.secondary {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+.primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+}
+.primary:disabled {
+  opacity: 0.6;
+}
+.secondary {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  justify-self: start;
+}
+.link {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  min-height: 44px;
+  cursor: pointer;
+}
+.warn {
+  color: var(--warn);
+  margin: 0;
+}
+.intention {
+  font-style: italic;
+  margin: 0;
+}
+.kept {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
