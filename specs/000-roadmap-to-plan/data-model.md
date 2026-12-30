@@ -108,6 +108,7 @@ erDiagram
 | ai_spent_usd | numeric default 0 | denormalised sum of `ai_spend` |
 | ai_warned_80 | bool | warn once |
 | accepted_plan_id | uuid null | |
+| structure_version | int default 0 | bumped by every structure save; a stale save gets 409 (design §9) |
 
 Partial unique index: `(learner_id) WHERE state = 'active'`. This enforces exactly one active roadmap (RM-9).
 
@@ -125,6 +126,8 @@ A blank optional answer is stored as NULL ("not given"), so nothing downstream m
 | | finish_criteria (not null) |
 | | est_minutes int (5..600), duration_basis enum(estimated, measured) (IN-9) |
 | | optional bool, state (see the state machine), done_at, proven_at |
+
+Positions are gapless and unique per parent (`uq_station_position`, `uq_mission_position`, both **deferred** so a save can reorder freely in one transaction). `mission.roadmap_id` is denormalised for per-roadmap queries. Checks: `est_minutes BETWEEN 5 AND 600`, `position >= 0`. The same rules as `domain/validation.py` apply to AI output and hand entry (≥ 1 station; each with a title, a project title and ≥ 1 mission; ≥ 1 mission not optional; ≤ 50 stations, ≤ 300 missions). In unit 000 only a **draft** roadmap's structure is replaced; an accepted plan changes through a plan change (US7).
 
 ### source (P3)
 `roadmap_id, url, title, kind enum(course, video, playlist, docs, book, paper, repo, project, other), content_minutes, basis, link_status enum(unchecked, ok, broken, unreadable, replaced), price_amount, price_currency, checked_at, fetch_tokens`

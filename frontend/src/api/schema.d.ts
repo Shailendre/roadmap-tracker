@@ -512,7 +512,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start an AI breakdown of raw_input (RA-0). Returns a job; 402 if the cap would be exceeded; 503 with fallback=manual when the AI is unavailable. */
+        /** Start an AI breakdown of raw_input (RA-0). Draft roadmaps only. Returns a job (queued, or awaiting_confirm above $1); a repeat while one runs returns the same job. On success the job replaces the draft structure. */
         post: {
             parameters: {
                 query?: never;
@@ -533,14 +533,28 @@ export interface paths {
                         "application/json": components["schemas"]["Job"];
                     };
                 };
-                /** @description ai budget cap reached */
+                /** @description AI budget cap would be exceeded: problem with { fallback: "manual", remaining_usd } */
                 402: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content?: never;
                 };
-                /** @description AI unavailable: { fallback: "manual" } */
+                /** @description not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description not a draft (an accepted plan changes through a plan change) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description AI unavailable: problem with { fallback: "manual" } */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -562,7 +576,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Stations and missions */
+        /** Stations and missions (removed missions left out) */
         get: {
             parameters: {
                 query?: never;
@@ -583,9 +597,16 @@ export interface paths {
                         "application/json": components["schemas"]["Structure"];
                     };
                 };
+                /** @description not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
             };
         };
-        /** Replace the structure (manual entry or edits). Server validates; done missions are immutable. */
+        /** Replace the structure of a draft (manual entry or edits). Items with an id keep it; items without one are new; missing ones are deleted. Positions are rewritten from the order sent. duration_basis is always estimated here (IN-9). Send structure_version to refuse a stale save. */
         put: {
             parameters: {
                 query?: never;
@@ -606,9 +627,25 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
+                    content: {
+                        "application/json": components["schemas"]["Structure"];
+                    };
+                };
+                /** @description not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
                     content?: never;
                 };
-                /** @description validation errors */
+                /** @description stale structure_version */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description validation errors: problem with errors = ["station 2, mission 1: 10-minute version is required", …] */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -1439,23 +1476,32 @@ export interface components {
         Mission: {
             /** Format: uuid */
             id?: string | null;
+            readonly position?: number;
             title: string;
             full_version: string;
+            /** @description never empty (RM-5) */
             ten_min_version: string;
             finish_criteria: string;
             est_minutes: number;
             /** @enum {unknown} */
-            duration_basis?: "estimated" | "measured";
-            optional?: boolean;
+            readonly duration_basis?: "estimated" | "measured";
+            /** @default false */
+            optional: boolean;
             /** @enum {unknown} */
             readonly state?: "planned" | "in_progress" | "done_unproven" | "proven" | "removed";
         };
+        /** @description Rules (domain/validation.py): ≥ 1 station; each has a title, a project title and ≥ 1 mission; ≥ 1 mission is not optional; ≤ 50 stations and ≤ 300 missions. */
         Structure: {
-            stations?: {
+            /** @description read: the current version; write: optional, checked when sent */
+            structure_version?: number;
+            stations: {
+                /** Format: uuid */
                 id?: string | null;
+                readonly position?: number;
                 title: string;
                 project_title: string;
-                project_description?: string;
+                /** @default  */
+                project_description: string;
                 missions: components["schemas"]["Mission"][];
             }[];
         };

@@ -63,18 +63,18 @@ Format: `- [ ] T### [P?] [US#] description (file path) — Reqs`
 - [x] T042 [US2] UI, wizard step 2: paste area, goal, optional details, kind, why, "I'm becoming…" (`frontend/src/routes/setup/Roadmap.tsx`) — RM-1, RM-2, MO-1
 
 ## Phase 5: US3 (P1), quick breakdown into missions · RA-0, RM-5, RM-6, IN-9
-- [ ] T043 [P] [US3] 🧪 Validation tests: a mission must have `ten_min_version` and `finish_criteria`; 5 ≤ est_minutes ≤ 600; every station has ≥ 1 mission + a project; titles ≤ 200 characters (`backend/tests/unit/domain/test_validation.py`) — RM-5, RM-6, FR-004
-- [ ] T044 [P] [US3] 🧪 Breakdown job test with a recorded fixture (AIENG1000x): the job succeeds, stations each have a project, every mission has a 10-min version, all `duration_basis = estimated`; progress is reported (US3-1, US3-2) (`backend/tests/integration/test_breakdown_job.py`) — RA-0, IN-9
-- [ ] T045 [P] [US3] 🧪 Breakdown repair path: a fixture with an empty `ten_min_version` → one repair call → valid; a second failure → job failed (`backend/tests/integration/test_breakdown_repair.py`) — design §6
-- [ ] T046 [P] [US3] 🧪 Fallback: with `NullLLM`, `POST /breakdown` returns 503 `fallback=manual`; `PUT /structure` with hand-entered stations and missions succeeds (US3-3) (`backend/tests/api/test_structure_manual.py`) — PQ-8, FR-004
-- [ ] T047 [P] [US3] 🧪 Structure edit: rename, split, merge, reorder, mark optional are kept; positions stay gapless (US3-2) (`backend/tests/api/test_structure_edit.py`) — FR-004
-- [ ] T048 [US3] Implement `domain/validation.py` — FR-004
-- [ ] T049 [US3] Models + migration: station, mission (with the state enum), plus a `structure_version` column (`backend/migrations/versions/0003_structure.py`) — FR-004
-- [ ] T050 [US3] Breakdown prompt, covering the rules in design §6 and treating pasted text as data only (`backend/app/ai/prompts/breakdown.md`) — RA-0, RM-5, RM-6
-- [ ] T051 [US3] `ClaudeAdapter.breakdown` (sonnet-5-6, max_tokens 16k) + job handler (pre-flight, run, validate, repair once, record spend) (`backend/app/ai/claude_adapter.py`, `backend/app/jobs/handlers/breakdown.py`) — RA-0, D7
-- [ ] T052 [US3] Routes `POST /roadmaps/{id}/breakdown`, `GET/PUT /roadmaps/{id}/structure` (`backend/app/api/structure.py`) — FR-004
-- [ ] T053 [US3] UI, wizard step 3: breakdown progress, the structure editor (drag reorder, inline edit, split, merge, optional), an "estimated" badge, a manual-entry mode (`frontend/src/routes/setup/Breakdown.tsx`, `frontend/src/components/MissionEditor.tsx`, `frontend/src/components/BasisBadge.tsx`) — RA-0, IN-9
-- [ ] T054 [P] [US3] Eval set: AIENG1000x, a docs-only list, an "other" list; rule checks (100%) plus a rubric score ≥ 4/5; run manually or nightly (`backend/tests/evals/test_breakdown_eval.py`) — R13
+- [x] T043 [P] [US3] 🧪 Validation tests: a mission must have `ten_min_version` and `finish_criteria`; 5 ≤ est_minutes ≤ 600; every station has ≥ 1 mission + a project; titles ≤ 200 characters (`backend/tests/unit/domain/test_validation.py`) — RM-5, RM-6, FR-004
+- [x] T044 [P] [US3] 🧪 Breakdown job test with a recorded fixture (AIENG1000x): the job succeeds, stations each have a project, every mission has a 10-min version, all `duration_basis = estimated`; progress is reported (US3-1, US3-2) (`backend/tests/integration/test_breakdown_job.py`) — RA-0, IN-9
+- [x] T045 [P] [US3] 🧪 Breakdown repair path: a fixture with an empty `ten_min_version` → one repair call → valid; a second failure → job failed (`backend/tests/integration/test_breakdown_repair.py`) — design §6
+- [x] T046 [P] [US3] 🧪 Fallback: with `NullLLM`, `POST /breakdown` returns 503 `fallback=manual`; `PUT /structure` with hand-entered stations and missions succeeds (US3-3) (`backend/tests/api/test_structure_manual.py`) — PQ-8, FR-004
+- [x] T047 [P] [US3] 🧪 Structure edit: rename, split, merge, reorder, mark optional are kept; positions stay gapless (US3-2) (`backend/tests/api/test_structure_edit.py`) — FR-004
+- [x] T048 [US3] Implement `domain/validation.py` — FR-004
+- [x] T049 [US3] Models + migration: station, mission (with the state enum), plus a `structure_version` column (`backend/migrations/versions/0003_structure.py`) — FR-004
+- [x] T050 [US3] Breakdown prompt, covering the rules in design §6 and treating pasted text as data only (`backend/app/ai/prompts/breakdown.md`) — RA-0, RM-5, RM-6
+- [x] T051 [US3] `ClaudeAdapter.breakdown` (sonnet-5-6, max_tokens 16k) + job handler (pre-flight, run, validate, repair once, record spend) (`backend/app/ai/claude_adapter.py`, `backend/app/jobs/handlers/breakdown.py`) — RA-0, D7
+- [x] T052 [US3] Routes `POST /roadmaps/{id}/breakdown`, `GET/PUT /roadmaps/{id}/structure` (`backend/app/api/structure.py`) — FR-004
+- [x] T053 [US3] UI, wizard step 3: breakdown progress, the structure editor (drag reorder, inline edit, split, merge, optional), an "estimated" badge, a manual-entry mode (`frontend/src/routes/setup/Breakdown.tsx`, `frontend/src/components/MissionEditor.tsx`, `frontend/src/components/BasisBadge.tsx`) — RA-0, IN-9
+- [x] T054 [P] [US3] Eval set: AIENG1000x, a docs-only list, an "other" list; rule checks (100%) plus a rubric score ≥ 4/5; run manually or nightly (`backend/tests/evals/test_breakdown_eval.py`) — R13
 
 ## Phase 6: US4 (P1), learning plan policy · PP-1 to PP-7
 - [ ] T055 [P] [US4] 🧪 Policy tests: defaults 30/60, 2 per month, rule a, quiz floor on for technical (US4-1); rule c forces allowance 0; slot IDs must be confirmed slots; a version saved on an active roadmap applies from tomorrow, and past dates resolve to the old version (US4-3) (`backend/tests/unit/domain/test_policy.py`) — PP-1 to PP-7, FR-005

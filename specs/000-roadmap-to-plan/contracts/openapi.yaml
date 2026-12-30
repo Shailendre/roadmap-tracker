@@ -46,20 +46,26 @@ paths:
 
   /roadmaps/{id}/breakdown:
     post:
-      summary: "Start an AI breakdown of raw_input (RA-0). Returns a job; 402 if the cap would be exceeded; 503 with fallback=manual when the AI is unavailable."
+      summary: "Start an AI breakdown of raw_input (RA-0). Draft roadmaps only. Returns a job (queued, or awaiting_confirm above $1); a repeat while one runs returns the same job. On success the job replaces the draft structure."
       parameters: [{ $ref: '#/components/parameters/id' }]
       responses:
         '202': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } }
-        '402': { description: ai budget cap reached }
-        '503': { description: 'AI unavailable: { fallback: "manual" }' }
+        '402': { description: 'AI budget cap would be exceeded: problem with { fallback: "manual", remaining_usd }' }
+        '404': { description: not found }
+        '409': { description: not a draft (an accepted plan changes through a plan change) }
+        '503': { description: 'AI unavailable: problem with { fallback: "manual" }' }
 
   /roadmaps/{id}/structure:
-    get: { summary: "Stations and missions", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Structure' } } } } } }
+    get: { summary: "Stations and missions (removed missions left out)", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Structure' } } } }, '404': { description: not found } } }
     put:
-      summary: "Replace the structure (manual entry or edits). Server validates; done missions are immutable."
+      summary: "Replace the structure of a draft (manual entry or edits). Items with an id keep it; items without one are new; missing ones are deleted. Positions are rewritten from the order sent. duration_basis is always estimated here (IN-9). Send structure_version to refuse a stale save."
       parameters: [{ $ref: '#/components/parameters/id' }]
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/Structure' } } } }
-      responses: { '200': { description: ok }, '422': { description: validation errors } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Structure' } } } }
+        '404': { description: not found }
+        '409': { description: stale structure_version, or not a draft }
+        '422': { description: 'validation errors: problem with errors = ["station 2, mission 1: 10-minute version is required", …]' }
 
   /roadmaps/{id}/policy:
     get: { summary: "Current policy version", parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Policy' } } } } } }
@@ -227,27 +233,32 @@ components:
       required: [title, full_version, ten_min_version, finish_criteria, est_minutes]
       properties:
         id: { type: [string, 'null'], format: uuid }
-        title: { type: string }
-        full_version: { type: string }
-        ten_min_version: { type: string }
-        finish_criteria: { type: string }
+        position: { type: integer, readOnly: true }
+        title: { type: string, maxLength: 200 }
+        full_version: { type: string, maxLength: 2000 }
+        ten_min_version: { type: string, maxLength: 2000, description: "never empty (RM-5)" }
+        finish_criteria: { type: string, maxLength: 2000 }
         est_minutes: { type: integer, minimum: 5, maximum: 600 }
-        duration_basis: { enum: [estimated, measured] }
-        optional: { type: boolean }
+        duration_basis: { enum: [estimated, measured], readOnly: true }
+        optional: { type: boolean, default: false }
         state: { enum: [planned, in_progress, done_unproven, proven, removed], readOnly: true }
     Structure:
       type: object
+      required: [stations]
+      description: "Rules (domain/validation.py): ≥ 1 station; each has a title, a project title and ≥ 1 mission; ≥ 1 mission is not optional; ≤ 50 stations and ≤ 300 missions."
       properties:
+        structure_version: { type: integer, description: "read: the current version; write: optional, checked when sent" }
         stations:
           type: array
           items:
             type: object
             required: [title, project_title, missions]
             properties:
-              id: { type: [string, 'null'] }
-              title: { type: string }
-              project_title: { type: string }
-              project_description: { type: string }
+              id: { type: [string, 'null'], format: uuid }
+              position: { type: integer, readOnly: true }
+              title: { type: string, maxLength: 200 }
+              project_title: { type: string, maxLength: 200 }
+              project_description: { type: string, maxLength: 2000, default: "" }
               missions: { type: array, items: { $ref: '#/components/schemas/Mission' } }
     Policy:
       type: object

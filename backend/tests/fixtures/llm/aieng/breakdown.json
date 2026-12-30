@@ -1,0 +1,149 @@
+{
+ "_note": "Hand-written stand-in for a recorded claude-sonnet-5-6 breakdown of an AIENG1000x-style list (no API key in CI). Same shape as a real response.",
+ "stop_reason": "end_turn",
+ "usage": {
+  "input_tokens": 6200,
+  "output_tokens": 5400
+ },
+ "output": {
+  "stations": [
+   {
+    "title": "Python and LLM basics",
+    "project_title": "A command-line chat tool",
+    "project_description": "A small CLI that talks to an LLM API and keeps the conversation history.",
+    "missions": [
+     {
+      "title": "Python refresher for AI work",
+      "full_version": "Work through the typing, dataclasses and async sections and redo the exercises.",
+      "ten_min_version": "Rewrite one function of yours with type hints and run mypy on it.",
+      "finish_criteria": "mypy passes on the rewritten function.",
+      "est_minutes": 50,
+      "optional": false,
+      "source_refs": [
+       "Python for AI"
+      ]
+     },
+     {
+      "title": "Your first LLM API call",
+      "full_version": "Call a chat model from Python, print the reply and the token usage.",
+      "ten_min_version": "Send one prompt and print the reply.",
+      "finish_criteria": "A script prints a reply and its token counts.",
+      "est_minutes": 40,
+      "optional": false,
+      "source_refs": [
+       "LLM APIs 101"
+      ]
+     },
+     {
+      "title": "Prompt structure",
+      "full_version": "Compare zero-shot, few-shot and structured prompts on one task.",
+      "ten_min_version": "Turn one vague prompt into a structured one.",
+      "finish_criteria": "Three prompt versions saved with their outputs.",
+      "est_minutes": 45,
+      "optional": false,
+      "source_refs": [
+       "Prompt engineering (docs)"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Retrieval-augmented generation",
+    "project_title": "Ask your notes",
+    "project_description": "Answer questions about your own notes with sources shown.",
+    "missions": [
+     {
+      "title": "Embeddings and similarity",
+      "full_version": "Embed 50 sentences and find nearest neighbours.",
+      "ten_min_version": "Embed 3 sentences and compare two of them.",
+      "finish_criteria": "A notebook printing similarity scores.",
+      "est_minutes": 45,
+      "optional": false,
+      "source_refs": [
+       "RAG from scratch"
+      ]
+     },
+     {
+      "title": "Chunking strategies",
+      "full_version": "Split one long document three ways and compare retrieval quality.",
+      "ten_min_version": "Split one page into chunks and count them.",
+      "finish_criteria": "A table comparing three chunk sizes.",
+      "est_minutes": 55,
+      "optional": false,
+      "source_refs": [
+       "RAG from scratch"
+      ]
+     },
+     {
+      "title": "A minimal RAG pipeline",
+      "full_version": "Wire retrieval into a prompt and cite sources in the answer.",
+      "ten_min_version": "Retrieve the top chunk for one question.",
+      "finish_criteria": "Answers include the chunk they came from.",
+      "est_minutes": 60,
+      "optional": false,
+      "source_refs": [
+       "RAG from scratch"
+      ]
+     },
+     {
+      "title": "Vector database tour",
+      "full_version": "Try one hosted vector store with the same data.",
+      "ten_min_version": "Create an index and insert 5 vectors.",
+      "finish_criteria": "Query returns the expected nearest item.",
+      "est_minutes": 40,
+      "optional": true,
+      "source_refs": [
+       "Vector DBs"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Agents and shipping",
+    "project_title": "A deployed helper agent",
+    "project_description": "A small agent with two tools, deployed behind an HTTPS endpoint.",
+    "missions": [
+     {
+      "title": "Tool use",
+      "full_version": "Give the model two tools and handle its tool calls.",
+      "ten_min_version": "Define one tool schema and print the model's call.",
+      "finish_criteria": "The model calls a tool and the result is used in its answer.",
+      "est_minutes": 60,
+      "optional": false,
+      "source_refs": [
+       "Agents course"
+      ]
+     },
+     {
+      "title": "Evals for your agent",
+      "full_version": "Write 10 test cases and score the agent automatically.",
+      "ten_min_version": "Write two test cases by hand.",
+      "finish_criteria": "A script prints a pass rate for 10 cases.",
+      "est_minutes": 50,
+      "optional": false,
+      "source_refs": [
+       "Evals"
+      ]
+     },
+     {
+      "title": "Deploy with FastAPI",
+      "full_version": "Wrap the agent in a FastAPI app and deploy it.",
+      "ten_min_version": "Run the app locally and hit one endpoint.",
+      "finish_criteria": "A public URL answers a request.",
+      "est_minutes": 60,
+      "optional": false,
+      "source_refs": [
+       "FastAPI deployment"
+      ]
+     }
+    ]
+   }
+  ],
+  "unsized_items": [
+   "Capstone (self-paced)"
+  ],
+  "warnings": [
+   "'RAG from scratch' and 'Vector DBs' overlap on embeddings."
+  ]
+ }
+}

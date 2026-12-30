@@ -69,6 +69,10 @@ Check that it works:
 1. **Your week** (`/setup`): office days and hours, commute, late days, commitments, wake and quiet times, time zone.
 2. **Study slots** (`/setup/slots`): with office Mon–Fri 9:30–18:30 and a 60-minute commute, the suggestions are 8:00 pm on working days and 9:00 am on free days. Add a cue and place to see "After dinner, at 8:30 pm, I will study at my desk".
 3. **Your roadmap** (`/setup/roadmap`): paste a roadmap, set the goal, the kind, your why and "I'm becoming…".
+4. **Missions** (after saving the roadmap): "Break it down with AI" or "Enter it by hand". With `LLM_ADAPTER=null` the AI button switches you to entry by hand. Edit, split, merge, reorder or mark missions optional, then save.
+
+To see the AI path without an API key, run the backend with the recorded breakdown:
+`LLM_ADAPTER=fixture LLM_FIXTURES_DIR=$PWD/tests/fixtures/llm/aieng uv run uvicorn app.main:app --reload` (from `backend/`). It always returns the same sample breakdown.
 
 The hand checks for every scenario are in [quickstart.md](specs/000-roadmap-to-plan/quickstart.md). Steps that are not built yet are marked open in [tasks.md](specs/000-roadmap-to-plan/tasks.md).
 
@@ -118,4 +122,5 @@ In `backend/.env`, set `LLM_ADAPTER=claude` and `ANTHROPIC_API_KEY=…`. Each ro
 | The magic link signs you straight back out, or "This app is private…"; the backend log shows `403` on `/api/me` | The email you signed in with isn't `ALLOWED_EMAIL` in `backend/.env`. Fix it, then **restart** the backend: `--reload` does not reload `.env`. |
 | No sign-in email | Look in Mailpit (http://127.0.0.1:54324), not your real inbox. |
 | API calls fail with 500 and `readyz` is 503 | Run `cd backend && uv run alembic upgrade head`. |
+| An AI breakdown fails at once though `LLM_ADAPTER` is `fixture` or `claude` | Another backend on the same database (for example an old one with `LLM_ADAPTER=null`) took the job: every backend's worker shares one job queue. Run one backend per database. |
 | Port already in use (8000, 5173, 543xx) | Stop the other process, or `supabase stop` an old stack. |

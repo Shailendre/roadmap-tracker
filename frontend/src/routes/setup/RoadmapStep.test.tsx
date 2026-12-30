@@ -49,3 +49,34 @@ describe('the roadmap step resumes a draft instead of duplicating it', () => {
     expect(b.calledWith('GET', '/roadmaps')).toHaveLength(0)
   })
 })
+
+describe('saving the roadmap goes on to the missions (step 3)', () => {
+  it('opens the breakdown for the saved roadmap', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const b = fakeBackend({
+      'GET /roadmaps': () => [],
+      'POST /roadmaps': () => ({ ...draft, id: 'n1' }),
+      'GET /roadmaps/{id}/structure': () => ({ structure_version: 0, stations: [] }),
+    })
+    render(
+      <ToastProvider>
+        <ApiContext.Provider value={b.api}>
+          <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <MemoryRouter initialEntries={['/setup/roadmap']}>
+              <Routes>
+                <Route path="/setup/roadmap" element={<RoadmapStep />} />
+                <Route path="/setup/roadmap/:id" element={<RoadmapStep />} />
+                <Route path="/setup/breakdown/:id" element={<p>missions for this roadmap</p>} />
+              </Routes>
+            </MemoryRouter>
+          </QueryClientProvider>
+        </ApiContext.Provider>
+      </ToastProvider>,
+    )
+    await userEvent.type(await screen.findByLabelText(/your goal/i), 'g')
+    await userEvent.type(screen.getByLabelText(/your roadmap/i), 'r')
+    await userEvent.click(screen.getByRole('radio', { name: /other/i }))
+    await userEvent.click(screen.getByRole('button', { name: /save and continue/i }))
+    expect(await screen.findByText('missions for this roadmap')).toBeInTheDocument()
+  })
+})

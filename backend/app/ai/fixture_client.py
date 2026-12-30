@@ -2,8 +2,9 @@
 
 A stand-in for `AsyncAnthropic` that replays `<fixtures_dir>/<prompt>.json` through the
 real ClaudeAdapter, so validation, the stop_reason guard and usage capture are all
-exercised. A step without a recording raises a connection error, so the adapter
-returns Unavailable, just as it would in an outage.
+exercised. A file may hold `{"replies": [...]}` to replay several calls in order (for
+the repair path); the last reply repeats. A step without a recording raises a
+connection error, so the adapter returns Unavailable, just as it would in an outage.
 """
 
 import json
@@ -26,6 +27,7 @@ _STEP_BY_SCHEMA = {
 class _FixtureMessages:
     def __init__(self, root: Path) -> None:
         self._root = root
+        self._calls: dict[str, int] = {}
 
     async def parse(self, *, output_format: Any, **_: Any) -> Any:
         step = _STEP_BY_SCHEMA[output_format.__name__]
@@ -35,6 +37,10 @@ class _FixtureMessages:
                 request=httpx2.Request("POST", "https://fixture.invalid/v1/messages")
             )
         data = json.loads(path.read_text())
+        if "replies" in data:
+            n = self._calls.get(step, 0)
+            self._calls[step] = n + 1
+            data = data["replies"][min(n, len(data["replies"]) - 1)]
         usage = data.get("usage", {})
         return SimpleNamespace(
             stop_reason=data.get("stop_reason", "end_turn"),

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
-import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { ApiProvider } from './api/ApiProvider'
 import { AuthProvider } from './auth/AuthProvider'
 import { MeGate } from './auth/MeGate'
@@ -11,6 +11,7 @@ import { readConfig } from './config'
 import { AppShell } from './layout/AppShell'
 import { Placeholder } from './routes/Placeholder'
 import { Settings } from './routes/Settings'
+import { Breakdown } from './routes/setup/Breakdown'
 import { RoadmapStep } from './routes/setup/RoadmapStep'
 import { Slots } from './routes/setup/Slots'
 import { Week } from './routes/setup/Week'
@@ -23,6 +24,11 @@ const newQueryClient = () =>
 function SetupWeek() {
   const navigate = useNavigate()
   return <Week onDone={() => navigate('/setup/slots')} />
+}
+
+function SetupBreakdown() {
+  const { id } = useParams()
+  return <Breakdown key={id} roadmapId={id!} />
 }
 
 export default function App({
@@ -64,6 +70,7 @@ export default function App({
                       <Route path="/setup/slots" element={<Slots />} />
                       <Route path="/setup/roadmap" element={<RoadmapStep />} />
                       <Route path="/setup/roadmap/:id" element={<RoadmapStep />} />
+                      <Route path="/setup/breakdown/:id" element={<SetupBreakdown />} />
                       <Route path="/journal" element={<Placeholder title="Journal" />} />
                       <Route path="/roadmaps" element={<Placeholder title="Roadmaps" />} />
                       <Route path="/settings" element={<Settings />} />

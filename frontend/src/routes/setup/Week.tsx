@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useApi } from '../../api/ApiProvider'
 import type { components } from '../../api/schema'
 import { DAY_NAMES, mondayOf } from '../../lib/days'
@@ -37,54 +37,60 @@ function DayPicker({ legend, value, onChange, only }: {
   )
 }
 
+/** What the form starts from: the saved profile and week, or the defaults for a new learner. */
+function initialFrom(p: Learner | undefined, a: Availability | undefined) {
+  const blocks = a?.version ? (a.work_blocks ?? []) : []
+  const late = blocks.filter((b) => b.late_until_local)
+  return {
+    learnerType: (p?.learner_type as LearnerType | null | undefined) ?? null,
+    tz: p?.tz && p.tz !== 'UTC' ? p.tz : detectedZone(),
+    wake: p?.wake_local ?? '07:00',
+    quiet: p?.quiet_start_local ?? '22:30',
+    gap: p?.after_work_gap_min ?? 30,
+    patternWeeks: a?.version ? (a.pattern_weeks ?? 1) : 1,
+    weeks: [0, 1, 2, 3].map((w) => {
+      const mine = blocks.filter((b) => b.week_index === w)
+      return mine.length
+        ? { days: mine.map((b) => b.weekday), start: mine[0].start_local, end: mine[0].end_local }
+        : blankWeek()
+    }),
+    commute: blocks[0]?.commute_after_min ?? 0,
+    lateDays: [...new Set(late.map((b) => b.weekday))],
+    lateUntil: late[0]?.late_until_local ?? '20:00',
+    commitments: (a?.version ? (a.commitments ?? []) : []).map((c) => ({
+      weekday: c.weekday, start: c.start_local, end: c.end_local, label: c.label ?? '',
+    })),
+  }
+}
+
 /** Wizard step 1 (US1): a tentative week. Only the questions that fit the learner type are asked. */
 export function Week({ onDone }: { onDone: () => void }) {
   const api = useApi()
   const me = useQuery({ queryKey: ['me'], queryFn: async () => (await api.GET('/me')).data })
   const saved = useQuery({ queryKey: ['availability'], queryFn: async () => (await api.GET('/availability')).data })
+  // Wait for what is saved, so the form starts from it and a late load never overwrites typing.
+  if (me.isPending || saved.isPending) return <p aria-busy="true">Loading your week…</p>
+  return <WeekForm onDone={onDone} saved={saved.data} init={initialFrom(me.data, saved.data)} />
+}
 
-  const [learnerType, setLearnerType] = useState<LearnerType | null>(null)
-  const [tz, setTz] = useState(detectedZone())
-  const [patternWeeks, setPatternWeeks] = useState(1)
-  const [weeks, setWeeks] = useState<OfficeWeek[]>([blankWeek(), blankWeek(), blankWeek(), blankWeek()])
-  const [commute, setCommute] = useState(0)
-  const [lateDays, setLateDays] = useState<number[]>([])
-  const [lateUntil, setLateUntil] = useState('20:00')
-  const [commitments, setCommitments] = useState<CommitmentRow[]>([])
-  const [wake, setWake] = useState('07:00')
-  const [quiet, setQuiet] = useState('22:30')
-  const [gap, setGap] = useState(30)
+function WeekForm({ onDone, saved, init }: {
+  onDone: () => void
+  saved: Availability | undefined
+  init: ReturnType<typeof initialFrom>
+}) {
+  const api = useApi()
+  const [learnerType, setLearnerType] = useState<LearnerType | null>(init.learnerType)
+  const [tz, setTz] = useState(init.tz)
+  const [patternWeeks, setPatternWeeks] = useState(init.patternWeeks)
+  const [weeks, setWeeks] = useState<OfficeWeek[]>(init.weeks)
+  const [commute, setCommute] = useState(init.commute)
+  const [lateDays, setLateDays] = useState<number[]>(init.lateDays)
+  const [lateUntil, setLateUntil] = useState(init.lateUntil)
+  const [commitments, setCommitments] = useState<CommitmentRow[]>(init.commitments)
+  const [wake, setWake] = useState(init.wake)
+  const [quiet, setQuiet] = useState(init.quiet)
+  const [gap, setGap] = useState(init.gap)
   const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    const p: Learner | undefined = me.data
-    if (!p) return
-    setLearnerType((p.learner_type as LearnerType | null) ?? null)
-    if (p.tz && p.tz !== 'UTC') setTz(p.tz)
-    setWake(p.wake_local ?? '07:00')
-    setQuiet(p.quiet_start_local ?? '22:30')
-    setGap(p.after_work_gap_min ?? 30)
-  }, [me.data])
-
-  useEffect(() => {
-    const a: Availability | undefined = saved.data
-    if (!a || !a.version) return
-    const blocks = a.work_blocks ?? []
-    setPatternWeeks(a.pattern_weeks ?? 1)
-    setWeeks([0, 1, 2, 3].map((w) => {
-      const mine = blocks.filter((b) => b.week_index === w)
-      return mine.length
-        ? { days: mine.map((b) => b.weekday), start: mine[0].start_local, end: mine[0].end_local }
-        : blankWeek()
-    }))
-    if (blocks[0]) setCommute(blocks[0].commute_after_min ?? 0)
-    const late = blocks.filter((b) => b.late_until_local)
-    setLateDays([...new Set(late.map((b) => b.weekday))])
-    if (late[0]?.late_until_local) setLateUntil(late[0].late_until_local)
-    setCommitments((a.commitments ?? []).map((c) => ({
-      weekday: c.weekday, start: c.start_local, end: c.end_local, label: c.label ?? '',
-    })))
-  }, [saved.data])
 
   const asksOffice = learnerType === 'professional' || learnerType === 'both'
   const officeDays = [...new Set(weeks.slice(0, patternWeeks).flatMap((w) => w.days))].sort()
@@ -114,7 +120,7 @@ export function Week({ onDone }: { onDone: () => void }) {
       const week = await api.PUT('/availability', {
         body: {
           pattern_weeks: asksOffice ? patternWeeks : 1,
-          pattern_anchor: saved.data?.pattern_anchor ?? mondayOf(new Date()),
+          pattern_anchor: saved?.pattern_anchor ?? mondayOf(new Date()),
           work_blocks,
           commitments: commitments.map((c) => ({
             week_index: null, weekday: c.weekday, start_local: c.start, end_local: c.end,
@@ -127,9 +133,6 @@ export function Week({ onDone }: { onDone: () => void }) {
       setSaving(false)
     }
   }
-
-  // Wait for what is saved, so a late prefill never overwrites what the learner types.
-  if (me.isPending || saved.isPending) return <p aria-busy="true">Loading your week…</p>
 
   return (
     <form className="setup" onSubmit={save}>

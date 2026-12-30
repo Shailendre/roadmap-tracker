@@ -18,7 +18,7 @@ from typing import Any
 import anthropic
 from pydantic import BaseModel
 
-from app.ai.port import Invalid, LLMResult, Ok, Unavailable, Usage
+from app.ai.port import Invalid, LLMResult, Ok, Repair, Unavailable, Usage
 from app.ai.schemas import InstructorNames, PlanChangeOperations, RoadmapBreakdown
 
 MAX_ATTEMPTS = 3
@@ -29,6 +29,21 @@ _TRANSIENT = (
     anthropic.APITimeoutError,
     anthropic.APIConnectionError,
 )
+
+
+def breakdown_message(*, raw_input: str, goal: str, kind: str, context: dict[str, Any]) -> str:
+    """The user turn for a breakdown; also what BudgetService.preflight counts."""
+    extras = "\n".join(f"{k}: {context[k]}" for k in _BREAKDOWN_CONTEXT_FIELDS if context.get(k))
+    return f"Goal: {goal}\nKind: {kind}\n{extras}\n\n<roadmap>\n{raw_input}\n</roadmap>"
+
+
+def repair_message(errors: list[str]) -> str:
+    rules = "\n".join(f"- {e}" for e in errors)
+    return (
+        "Your breakdown broke these rules:\n"
+        f"{rules}\n\n"
+        "Return the whole breakdown again with these fixed. Keep everything else the same."
+    )
 
 
 @cache
@@ -47,6 +62,8 @@ def _usage(model: str, raw: Any) -> Usage:
 
 
 class ClaudeAdapter:
+    available = True
+
     def __init__(
         self,
         client: anthropic.AsyncAnthropic,
@@ -60,15 +77,23 @@ class ClaudeAdapter:
         self._sleep = sleep
 
     async def _structured[M: BaseModel](
-        self, *, model: str, prompt: str, user: str, schema: type[M], max_tokens: int
+        self,
+        *,
+        model: str,
+        prompt: str,
+        user: str,
+        schema: type[M],
+        max_tokens: int,
+        history: list[dict[str, str]] | None = None,
     ) -> LLMResult[M]:
+        messages = [{"role": "user", "content": user}, *(history or [])]
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
                 response = await self._client.messages.parse(
                     model=model,
                     max_tokens=max_tokens,
                     system=load_prompt(prompt),
-                    messages=[{"role": "user", "content": user}],
+                    messages=messages,  # type: ignore[arg-type]
                     output_format=schema,
                 )
             except _TRANSIENT:
@@ -93,18 +118,30 @@ class ClaudeAdapter:
         return response.input_tokens
 
     async def breakdown(
-        self, *, raw_input: str, goal: str, kind: str, context: dict[str, Any]
+        self,
+        *,
+        raw_input: str,
+        goal: str,
+        kind: str,
+        context: dict[str, Any],
+        repair: Repair | None = None,
     ) -> LLMResult[RoadmapBreakdown]:
-        extras = "\n".join(
-            f"{k}: {context[k]}" for k in _BREAKDOWN_CONTEXT_FIELDS if context.get(k)
+        user = breakdown_message(raw_input=raw_input, goal=goal, kind=kind, context=context)
+        history = (
+            [
+                {"role": "assistant", "content": json.dumps(repair.previous)},
+                {"role": "user", "content": repair_message(repair.errors)},
+            ]
+            if repair
+            else None
         )
-        user = f"Goal: {goal}\nKind: {kind}\n{extras}\n\n<roadmap>\n{raw_input}\n</roadmap>"
         return await self._structured(
             model=self._reasoning,
             prompt="breakdown",
             user=user,
             schema=RoadmapBreakdown,
             max_tokens=16_000,
+            history=history,
         )
 
     async def instructor_names(self, *, goal: str, kind: str) -> LLMResult[InstructorNames]:

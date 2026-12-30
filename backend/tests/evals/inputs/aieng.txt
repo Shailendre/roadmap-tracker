@@ -1,0 +1,19 @@
+AI Engineering roadmap (AIENG1000x-style, 18 courses)
+1. Python for AI Engineers https://example.org/python-ai
+2. Git and the command line
+3. LLM APIs 101 https://example.org/llm-apis
+4. Prompt engineering (official docs) https://docs.example.org/prompting
+5. Structured outputs and function calling
+6. Embeddings and vector search https://example.org/embeddings
+7. RAG from scratch https://example.org/rag
+8. Advanced RAG: reranking, hybrid search
+9. Vector databases (bonus)
+10. Evals for LLM apps https://example.org/evals
+11. Agents: tool use and planning https://example.org/agents
+12. Multi-agent systems
+13. Fine-tuning basics
+14. FastAPI for AI services https://example.org/fastapi
+15. Docker and deployment
+16. Observability and cost control
+17. Security for LLM apps: prompt injection
+18. Capstone: ship an AI feature end to end

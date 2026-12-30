@@ -39,6 +39,14 @@ def _problem(
     return JSONResponse(jsonable_encoder(body), status_code=status, media_type=PROBLEM)
 
 
+class Problem(Exception):
+    """An expected error with extra members, e.g. `errors=[…]` or `fallback="manual"`."""
+
+    def __init__(self, status: int, detail: str | None = None, **extra: Any) -> None:
+        super().__init__(detail or str(status))
+        self.status, self.detail, self.extra = status, detail, extra
+
+
 def install_error_handling(app: FastAPI) -> None:
     @app.middleware("http")
     async def request_context(
@@ -81,6 +89,10 @@ def install_error_handling(app: FastAPI) -> None:
         response = _problem(request, exc.status_code, detail)
         response.headers.update(exc.headers or {})  # e.g. WWW-Authenticate on 401
         return response
+
+    @app.exception_handler(Problem)
+    async def problem(request: Request, exc: Problem) -> JSONResponse:
+        return _problem(request, exc.status, exc.detail, **exc.extra)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:

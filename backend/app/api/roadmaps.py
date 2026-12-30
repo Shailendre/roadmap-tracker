@@ -124,8 +124,9 @@ def _check_target(changes: dict[str, Any], learner: Learner, clk: Clock) -> None
         raise HTTPException(422, "The target date can't be in the past")
 
 
-async def _owned(service: RoadmapService, learner: Learner, roadmap_id: uuid.UUID) -> Roadmap:
-    rm = await service.get(learner.id, roadmap_id)
+async def owned_roadmap(session: AsyncSession, learner: Learner, roadmap_id: uuid.UUID) -> Roadmap:
+    """The learner's roadmap, or 404 (someone else's looks the same as a missing one)."""
+    rm = await RoadmapService(session).get(learner.id, roadmap_id)
     if rm is None:
         raise HTTPException(404)
     return rm
@@ -162,7 +163,7 @@ async def get_roadmap(
     learner: Learner = Depends(current_learner),  # noqa: B008
     session: AsyncSession = Depends(db_session),  # noqa: B008
 ) -> RoadmapOut:
-    return to_out(await _owned(RoadmapService(session), learner, roadmap_id))
+    return to_out(await owned_roadmap(session, learner, roadmap_id))
 
 
 @router.patch("/roadmaps/{roadmap_id}", response_model=RoadmapOut)
@@ -174,7 +175,7 @@ async def patch_roadmap(
     clk: Clock = Depends(clock),  # noqa: B008
 ) -> RoadmapOut:
     service = RoadmapService(session)
-    rm = await _owned(service, learner, roadmap_id)
+    rm = await owned_roadmap(session, learner, roadmap_id)
     changes = body.model_dump(exclude_unset=True)
     _check_target(changes, learner, clk)
     try:

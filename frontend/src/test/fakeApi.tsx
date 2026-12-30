@@ -6,6 +6,7 @@ import { ApiContext } from '../api/ApiProvider'
 import { createApi } from '../api/client'
 import { ToastProvider } from '../ui/Toaster'
 
+/** Return a value for a 2xx JSON reply, or a Response (e.g. `problem(503, …)`) for anything else. */
 type Handler = (body: unknown) => unknown
 export type Call = { method: string; path: string; body: unknown }
 
@@ -22,8 +23,10 @@ export function fakeBackend(routes: Record<string, Handler>) {
       return m === req.method && new RegExp(`^${p.replace(/\{[^}]+\}/g, '[^/]+')}$`).test(path)
     })
     if (!key) return new Response(null, { status: 404 })
+    const out = routes[key](body)
+    if (out instanceof Response) return out
     const status = req.method === 'POST' && path !== '/availability/suggest-slots' ? 201 : 200
-    return Response.json(routes[key](body), { status })
+    return Response.json(out, { status })
   }
   const api = createApi({
     baseUrl: 'http://test/api',
@@ -37,6 +40,9 @@ export function fakeBackend(routes: Record<string, Handler>) {
     calls.filter((c) => c.method === method && c.path === path)
   return { api, calls, calledWith }
 }
+
+export const problem = (status: number, extra: Record<string, unknown> = {}) =>
+  Response.json({ status, title: 'Problem', ...extra }, { status, headers: { 'content-type': 'application/problem+json' } })
 
 export function renderWithApi(ui: ReactNode, api: ReturnType<typeof fakeBackend>['api']) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })

@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import availability, health, jobs, me, roadmaps, slots
+from app.api import availability, health, jobs, me, roadmaps, slots, structure
 from app.api.errors import install_error_handling
 from app.container import Container, build_container
 from app.logging import configure_logging
@@ -58,6 +58,7 @@ def create_app(
     app.include_router(availability.router)
     app.include_router(slots.router)
     app.include_router(roadmaps.router)
+    app.include_router(structure.router)
 
     if static_dir is not None:
         _mount_spa(app, static_dir)

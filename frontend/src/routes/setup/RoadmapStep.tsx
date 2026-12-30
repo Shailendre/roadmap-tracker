@@ -1,16 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useApi } from '../../api/ApiProvider'
 import { Roadmap } from './Roadmap'
 
 /** /setup/roadmap: resume the newest draft rather than start a duplicate (`?new` starts one).
- *  /setup/roadmap/:id: edit that roadmap. */
+ *  /setup/roadmap/:id: edit that roadmap. Saving goes on to step 3, the missions. */
 export function RoadmapStep() {
   const api = useApi()
   const navigate = useNavigate()
   const { id } = useParams()
   const [search] = useSearchParams()
-  const location = useLocation()
   const fresh = search.has('new')
   const list = useQuery({
     queryKey: ['roadmaps'],
@@ -23,14 +22,21 @@ export function RoadmapStep() {
     const draft = list.data?.find((r) => r.state === 'draft')
     if (draft) return <Navigate to={`/setup/roadmap/${draft.id}`} replace />
   }
-  const savedNow = (location.state as { saved?: boolean } | null)?.saved
   return (
     <>
-      {savedNow && <p role="status" className="setup__hint">Saved. You can edit this any time.</p>}
+      {id && (
+        <p className="setup__hint">
+          Already saved? <Link to={`/setup/breakdown/${id}`}>Go to your missions</Link>
+        </p>
+      )}
       <Roadmap
         key={id ?? 'new'}
         roadmapId={id}
-        onSaved={(savedId) => navigate(`/setup/roadmap/${savedId}`, { replace: true, state: { saved: true } })}
+        onSaved={(savedId) => {
+          // Keep the URL of the saved roadmap in history, then go on to step 3.
+          navigate(`/setup/roadmap/${savedId}`, { replace: true })
+          navigate(`/setup/breakdown/${savedId}`)
+        }}
       />
     </>
   )

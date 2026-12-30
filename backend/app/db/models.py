@@ -1,5 +1,6 @@
 """ORM models (data-model.md). Each phase adds its tables with its own migration:
-0000 learner, ai_job, ai_spend, event · 0001 availability, slots, holidays · 0002 roadmap."""
+0000 learner, ai_job, ai_spend, event · 0001 availability, slots, holidays · 0002 roadmap ·
+0003 station, mission."""
 
 import uuid
 from datetime import date, datetime, time
@@ -20,7 +21,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
@@ -189,6 +190,72 @@ class Roadmap(_Row, Base):
     ai_spent_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
     ai_warned_80: Mapped[bool] = mapped_column(server_default="false")
     accepted_plan_id: Mapped[uuid.UUID | None]  # FK arrives with the plan table (0005)
+    # Bumped by every structure save; a stale PUT gets 409 (design §9).
+    structure_version: Mapped[int] = mapped_column(server_default="0")
+
+
+MISSION_STATES = ("planned", "in_progress", "done_unproven", "proven", "removed")
+
+
+class Station(_Row, Base):
+    """An ordered group of missions that ends with a showable project (RM-6)."""
+
+    __tablename__ = "station"
+    __table_args__ = (
+        UniqueConstraint(
+            "roadmap_id",
+            "position",
+            name="uq_station_position",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        CheckConstraint("position >= 0", name="position"),
+    )
+    roadmap_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("roadmap.id", ondelete="CASCADE"))
+    position: Mapped[int]
+    title: Mapped[str] = mapped_column(Text)
+    project_title: Mapped[str] = mapped_column(Text)
+    project_description: Mapped[str] = mapped_column(Text, server_default="")
+    missions: Mapped[list["Mission"]] = relationship(
+        order_by="Mission.position", lazy="raise", passive_deletes=True
+    )
+
+
+class Mission(_Row, Base):
+    """One session's work, with a 10-minute version and a clear finish (RM-5).
+    Durations are estimated until sessions measure them (IN-9)."""
+
+    __tablename__ = "mission"
+    __table_args__ = (
+        UniqueConstraint(
+            "station_id",
+            "position",
+            name="uq_mission_position",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        CheckConstraint("position >= 0", name="position"),
+        CheckConstraint("est_minutes BETWEEN 5 AND 600", name="est_minutes"),
+    )
+    roadmap_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("roadmap.id", ondelete="CASCADE"), index=True
+    )
+    station_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("station.id", ondelete="CASCADE"))
+    position: Mapped[int]
+    title: Mapped[str] = mapped_column(Text)
+    full_version: Mapped[str] = mapped_column(Text)
+    ten_min_version: Mapped[str] = mapped_column(Text)
+    finish_criteria: Mapped[str] = mapped_column(Text)
+    est_minutes: Mapped[int]
+    duration_basis: Mapped[str] = mapped_column(
+        Enum("estimated", "measured", name="duration_basis"), server_default="estimated"
+    )
+    optional: Mapped[bool] = mapped_column(server_default="false")
+    state: Mapped[str] = mapped_column(
+        Enum(*MISSION_STATES, name="mission_state"), server_default="planned"
+    )
+    done_at: Mapped[datetime | None]
+    proven_at: Mapped[datetime | None]
 
 
 class AiJob(_Row, Base):

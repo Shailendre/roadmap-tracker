@@ -1,0 +1,45 @@
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  margin-left: 0.35rem;
+}
+.badge--measured {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.structure {
+  display: grid;
+  gap: 1rem;
+}
+.mission {
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.mission summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.mission__title {
+  font-weight: 600;
+}
+.mission__meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.actions {
+  gap: 0.25rem;
+}
+.danger {
+  color: var(--danger);
+}

@@ -58,5 +58,8 @@ packages = ["app"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["db: needs Postgres (tests/integration; skipped locally without one)"]
+markers = [
+    "db: needs Postgres (tests/integration; skipped locally without one)",
+    "eval: calls the real Claude API (RUN_EVALS=1 + ANTHROPIC_API_KEY); costs money",
+]
 addopts = "-q --strict-markers"

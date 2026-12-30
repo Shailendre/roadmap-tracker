@@ -3,12 +3,20 @@ uses its manual path (FR-004, US3-3, constitution V)."""
 
 from typing import Any
 
-from app.ai.port import LLMResult, Unavailable
+from app.ai.port import LLMResult, Repair, Unavailable
 
 
 class NullLLM:
+    available = False
+
     async def breakdown(
-        self, *, raw_input: str, goal: str, kind: str, context: dict[str, Any]
+        self,
+        *,
+        raw_input: str,
+        goal: str,
+        kind: str,
+        context: dict[str, Any],
+        repair: Repair | None = None,
     ) -> LLMResult[Any]:
         return Unavailable(fallback="manual")
 

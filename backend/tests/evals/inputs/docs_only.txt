@@ -1,0 +1,5 @@
+https://docs.python.org/3/tutorial/
+https://fastapi.tiangolo.com/tutorial/
+https://docs.sqlalchemy.org/en/20/tutorial/
+https://www.postgresql.org/docs/current/tutorial.html
+https://docs.docker.com/get-started/

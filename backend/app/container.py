@@ -2,14 +2,17 @@
 Tests pass their own Container to `create_app(container_factory=...)`."""
 
 from dataclasses import dataclass
+from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.adapters.clock import SystemClock
+from app.ai.budget import BudgetService, TokenCounter
 from app.ai.factory import build_llm
 from app.ai.port import InstructorLLM
 from app.auth import JwksKeys, TokenVerifier
 from app.config import Settings, get_settings
+from app.db.budget_store import SqlBudgetStore
 from app.db.session import make_engine, make_sessionmaker
 from app.domain.time import Clock
 from app.jobs.handlers import build_handlers
@@ -26,6 +29,24 @@ class Container:
     queue: JobQueue
     worker: Worker | None
     clock: Clock
+    budget: BudgetService
+    model_reasoning: str
+
+
+class CharEstimate:
+    """For adapters with no token counter: BudgetService falls back to chars/3."""
+
+    async def count_input_tokens(self, *, model: str, system: str, user: str) -> int:
+        raise NotImplementedError
+
+
+def build_budget(
+    sm: async_sessionmaker[AsyncSession], llm: InstructorLLM, confirm_above_usd: float = 1
+) -> BudgetService:
+    counter: TokenCounter = llm if hasattr(llm, "count_input_tokens") else CharEstimate()  # type: ignore[assignment]
+    return BudgetService(
+        SqlBudgetStore(sm), counter, confirm_above_usd=Decimal(str(confirm_above_usd))
+    )
 
 
 def build_container(settings: Settings | None = None) -> Container:
@@ -46,6 +67,10 @@ def build_container(settings: Settings | None = None) -> Container:
         ),
         llm=llm,
         queue=queue,
-        worker=Worker(queue, build_handlers(llm)) if s.run_worker else None,
+        worker=Worker(queue, build_handlers(llm, sessionmaker=sm, clock=clock))
+        if s.run_worker
+        else None,
         clock=clock,
+        budget=build_budget(sm, llm, s.ai_confirm_above_usd),
+        model_reasoning=s.model_reasoning,
     )
